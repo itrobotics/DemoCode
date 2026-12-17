@@ -97,6 +97,29 @@ def check_borrow(member_id, book_id):
     return {"allowed": not reasons, "reasons": reasons, "book_id": book_id, "title": book["title"]}
 
 
+# ---- 給館員看的明細：不是 MCP 工具，AI 拿不到這些個人資料 ----
+def member_profile(member_id):
+    """會員完整資料＋未還借閱（含書名、作者、借出日）。只給櫃台畫面顯示。"""
+    rows = query("SELECT member_id, name, email, phone, address, joined_date, status, tier "
+                 "FROM members WHERE member_id = ?", (member_id,))
+    if not rows:
+        return None
+    loans = query(
+        "SELECT r.borrow_id, b.book_id, b.title, b.author, r.borrow_date, r.due_date, r.status, r.fine_amount "
+        "FROM borrow_records r JOIN books b USING (book_id) "
+        "WHERE r.member_id = ? AND r.return_date IS NULL ORDER BY r.due_date", (member_id,))
+    return {**rows[0], "loans": loans, "total_fine": sum(x["fine_amount"] for x in loans), "fines_as_of": FINES_AS_OF}
+
+
+def book_details(book_ids):
+    """書號 → 書名、作者、出版社、庫存、位置。只給櫃台畫面顯示。"""
+    if not book_ids:
+        return []
+    marks = ",".join("?" * len(book_ids))
+    return query(f"SELECT book_id, title, author, publisher, category, copies_total, copies_available, location "
+                 f"FROM books WHERE book_id IN ({marks}) ORDER BY book_id", tuple(book_ids))
+
+
 # 工具清單：名稱 → (說明, 參數格式, 函式)。不在這裡的一律拒絕
 SPECS = {
     "search_books": ("依書名或作者關鍵字找書，回傳書號。不含可借本數。", SearchArgs, search_books),

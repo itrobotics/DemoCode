@@ -16,11 +16,13 @@ call(s, "get_member_loans", {"member_id": 6})   # 執行：查會員 6 的借閱
 '''
 
 @asynccontextmanager
-async def session_scope(api=None):
+async def session_scope(api=None, source=None):
+    """source="workflow"：Demo 3 自己呼叫，不寫進櫃台畫面的「外部 AI」活動紀錄。"""
     env = {**os.environ, "PYTHONUTF8": "1"}
     if api:
         env["LIBRARY_API"] = api
-        env["LIBRARY_SOURCE"] = "workflow"
+    if source:
+        env["LIBRARY_SOURCE"] = source
     params = StdioServerParameters(command=sys.executable, env=env,
                                    args=[str(Path(__file__).with_name("mcp_server.py"))])
     with open(os.devnull, "w") as quiet:

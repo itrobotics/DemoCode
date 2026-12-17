@@ -34,7 +34,7 @@
 | `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP 呼叫，交給 `api_client.py` 打 HTTP API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
 | `library.py` | 不單獨執行；`api_server.py`、`workflow.py` 載入它查資料庫，用戶端載入它只拿工具說明與參數格式 | 工具規格 `SPECS`、固定 SQL、唯讀開啟 SQLite | 無 |
 | `mcp_probe.py` | 終端機 B，執行完即結束 | 固定腳本的 MCP Client，列工具並呼叫工具 | 無 |
-| `demo_workflow.py` | 終端機 B，執行完即結束 | 對 `:8010` 送十種測試訊息，核准一筆借書再撤銷 | 無 |
+| `demo_workflow.py` | 終端機 B，執行完即結束 | 對 `:8010` 送十二種測試訊息，核准一筆借書再撤銷 | 無 |
 | `ui.html` | 本機瀏覽器，由 `:8010` 提供 | 顯示櫃台畫面；人工操作和 MCP 過程的視覺示範 | 無 |
 
 ## 3. 啟動順序與程序關係
@@ -128,7 +128,8 @@
 | 工具清單 | `library.py` 的 `SPECS`、`mcp_server.py` 的四個 `@mcp.tool` | 只列出允許的查詢。新增工具需同步更新 API、Client、MCP |
 | 參數格式 | `api_client.py` 與 `library.dispatch()` | Pydantic 擋負數、錯型別、多餘欄位；有沒有該書仍需查庫 |
 | SQL | `library.py` | SQL 固定、輸入用參數帶入，資料庫連線 `mode=ro` |
-| 回傳欄位 | `library.py` | 借閱工具不回姓名、Email、電話、地址 |
+| 回傳欄位 | `library.py` | 借閱工具不回姓名、Email、電話、地址。櫃台畫面的明細表用 `member_profile()`、`book_details()` 直接查，不是 MCP 工具，AI 拿不到 |
+| 讀者身分 | `workflow.py` | 以刷卡的 `member_id` 為準；訊息自稱「我是 N 號」和刷卡不同時回 `need_info`，不照訊息辦 |
 | 個人借閱授權 | `workflow.py` | Demo 3 依傳入的 `member_id` 擋查別人；Demo 1、2 的 `get_member_loans` **沒有登入身分綁定** |
 | 寫入 | `workflow.py` 的 `/approve`、`/reset` | 寫入真正的資料庫，交易內重查資格；示範版沒有館員身分驗證 |
 

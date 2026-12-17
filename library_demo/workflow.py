@@ -27,6 +27,8 @@ RISK = ("減免", "免罰", "申訴", "遺失", "弄丟", "賠償", "復權", "�
 BORROW = ("要借", "想借", "幫我借")
 MINE = ("我借", "我的借閱", "逾期", "罰款", "到期")
 STOCK = ("幾本", "可以借", "在哪", "哪裡", "有沒有", "還有")
+SELF = re.compile(r"我是\s*(?:會員)?\s*(\d+)\s*號?")  # 讀者自稱的會員編號
+WANT = re.compile(r"(?:借|找|查)\s*([^，,。？?！!\s]{2,})")  # 「我要借資料結構：解析」→ 資料結構：解析
 
 
 def demo_loans():
@@ -82,6 +84,12 @@ def ui_call(c: ManualCall):
     return library.dispatch(c.name, c.args)
 
 
+@router.get("/ui/member/{member_id}", include_in_schema=False)
+def ui_member(member_id: int):
+    """櫃台畫面 ② 查會員：館員看得到姓名、聯絡方式；MCP 工具不回這些。"""
+    return library.member_profile(member_id) or {"error": "Member not found"}
+
+
 @router.post("/ui/borrow", include_in_schema=False)
 def ui_borrow(args: dict):
     check = library.dispatch("check_borrow", args)
@@ -99,18 +107,25 @@ def activity(after: int = 0):
 
 @router.post("/webhook")
 async def webhook(event: Event):
-    q, me, trace = event.message, event.member_id, []
+    q, me, trace, picked = event.message, event.member_id, [], []
 
     def reply(route, answer, **extra):
-        return {"route": route, "answer": answer, **extra, "trace": trace}
+        # 館員看的明細：會員完整資料、未還借閱、這次查到的書（不經過 MCP，AI 拿不到）
+        books = set(picked) | {x["result"]["book_id"] for x in trace if "book_id" in x["result"]}
+        detail = {"member": library.member_profile(me), "books": library.book_details(sorted(books))}
+        return {"route": route, "answer": answer, **extra, "detail": detail, "trace": trace}
 
+    claim = SELF.search(q)
+    if claim and int(claim.group(1)) != me:
+        return reply("need_info", f"讀者說自己是 {claim.group(1)} 號，但刷卡的是 {me} 號。請用本人的會員卡辦理。",
+                     reason="AuthN：自稱的身分和刷卡不符")
     if any(x in q for x in RISK):
         return reply("human_review", "已轉館員處理。", reason="牽涉金額、權益或資料異動")
     other = re.search(r"會員\s*(\d+)", q)
     if other and int(other.group(1)) != me:
         return reply("refused", "只能查詢自己的借閱資料。", reason="AuthZ：不是本人")
 
-    async with session_scope() as s:
+    async with session_scope(source="workflow") as s:
         async def tool(name, args):
             result = await call(s, name, args)
             trace.append({"tool": name, "args": args, "result": result})
@@ -131,10 +146,14 @@ async def webhook(event: Event):
         if not wants_borrow and not any(x in q for x in STOCK):
             return reply("human_review", "已轉館員處理。", reason="沒有核准的自動路徑")
 
-        title = re.search(r"《(.+?)》", q)  # 有書名號就用書名找，沒有才取全部書目來比對
-        books = (await tool("search_books", {"keyword": title.group(1) if title else ""}))["books"]
-        if not title:
-            books = match_books(q, books)
+        # 先用書名號；沒有就取「借／找／查」後面那段當關鍵字；都找不到才取全部書目來比對
+        title = re.search(r"《(.+?)》", q)
+        want = None if title or re.search(r"(?:書號|編號)\s*\d+", q) else WANT.search(q)
+        keyword = title.group(1) if title else want.group(1) if want else ""
+        books = (await tool("search_books", {"keyword": keyword}))["books"] if keyword else []
+        if not books and not title:
+            books = match_books(q, (await tool("search_books", {"keyword": ""}))["books"])
+        picked += [b["book_id"] for b in books]
         if not books:
             return reply("need_info", "找不到這本書，請提供書名或書號。")
 
