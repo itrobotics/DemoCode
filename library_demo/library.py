@@ -13,7 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 # 順序：環境變數 LIBRARY_DB → C:\Users\Public\library\SQLite.db。
 # C:\ 根目錄一般權限寫不進去，Demo 3 核准借書要寫入，所以放在 Public。
 # 第一次執行還沒有這個檔時，從專案附的 SQLite.db 複製一份過去。
-DEFAULT_DB = Path(r"C:\Users\Public\library\SQLite.db")
+# Windows 放公用資料夾（Claude Desktop 的 sqlite MCP 也指這裡）；Linux／Codespaces 放 library_demo/data/（不進 git）
+DEFAULT_DB = (Path(r"C:\Users\Public\library\SQLite.db") if os.name == "nt"
+              else Path(__file__).resolve().parent / "data" / "SQLite.db")
 DB = os.getenv("LIBRARY_DB") or str(DEFAULT_DB)
 if not os.getenv("LIBRARY_DB") and not DEFAULT_DB.exists():
     DEFAULT_DB.parent.mkdir(parents=True, exist_ok=True)

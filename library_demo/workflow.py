@@ -130,7 +130,9 @@ async def webhook(event: Event):
             parsed, parser = await asyncio.to_thread(parse_llm, q)
         except LLMError as e:
             parser = "模型（失敗）"
-            return reply("human_review", "模型解析失敗，已轉館員處理。", reason=str(e))
+            msg = ("這裡沒有設定模型金鑰，請取消勾選「改用模型解析」，改用關鍵字規則。"
+                   if ".env" in str(e) else "模型解析失敗，已轉館員處理。")
+            return reply("human_review", msg, reason=str(e))
     else:
         parsed = parse_rules(q)
 

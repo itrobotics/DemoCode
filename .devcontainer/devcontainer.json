@@ -1,0 +1,15 @@
+{
+  "name": "圖書館櫃台示範（library-lab）",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install --user -r requirements.txt",
+  "postAttachCommand": {
+    "server": "cd library_demo && python lab.py serve"
+  },
+  "forwardPorts": [8010],
+  "portsAttributes": {
+    "8010": { "label": "櫃台示範", "onAutoForward": "openPreview" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

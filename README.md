@@ -27,6 +27,18 @@
 
 **模型使用：** `agent.py` 預設 mock、`mcp_probe.py` 沒有呼叫模型；`workflow.py` 預設用關鍵字規則，櫃台畫面勾選「用模型解析」才呼叫模型（會產生費用）。`agent.py --live` 和連接 `library-lab` 的 Claude Desktop 由模型選工具。
 
+## 在 GitHub Codespaces 試用（不用裝任何東西）
+
+1. 在 GitHub 這個 repo 按 **Code → Codespaces → Create codespace on main**。
+2. 等它裝好套件（第一次約 2～3 分鐘），終端機會自動執行 `lab.py serve`，出現 `READY` 後，8010 的櫃台畫面會在預覽分頁打開；沒自動開的話，到「連接埠」分頁點 8010 的地球圖示。
+3. 要跑完整測試，另開一個終端機：`cd library_demo && python lab.py demo all`。
+
+限制：
+- **沒有 `.env`，所以不能用模型。** 櫃台畫面的「改用模型解析」勾了會提示沒有金鑰；`agent.py --live` 也不能用。其他功能（規則解析、MCP 查詢、館員核准）都和本機一樣。
+- 資料庫是 repo 裡 `SQLite.db` 的複本，放在 `library_demo/data/SQLite.db`，每個 Codespace 各一份，核准借書只改這一份。
+- 用量算在開 Codespace 的人的 GitHub 帳號上（個人帳號每月有免費額度），用完記得停止。
+- Claude Desktop 那一段（第 5 章）要在自己電腦上做。
+
 ## 快速執行
 
 開兩個 PowerShell 視窗，先在兩邊切到課程資料夾。
