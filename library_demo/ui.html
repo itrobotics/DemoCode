@@ -2,58 +2,90 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>圖書館櫃台系統（示範）</title>
 <style>
-:root{--ink:#040F26;--mut:#4A5568;--navy:#0C3680;--soft:#E7EDF7;--surf:#F4F6F9;--line:#D9DEE7;--green:#55A933;--gink:#2C7317}
+:root{--ink:#040F26;--mut:#4A5568;--navy:#0C3680;--soft:#E7EDF7;--surf:#F4F6F9;--line:#D9DEE7;--green:#55A933;--gink:#2C7317;--gsoft:#EAF4E6;--amber:#8A5A00;--asoft:#FFF4DB;--red:#B42318;--rsoft:#FDECEA}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 'Microsoft JhengHei',sans-serif;color:var(--ink);background:#fff}
-header{display:flex;align-items:center;gap:18px;padding:12px 28px;border-bottom:1px solid var(--line)}
-header img{height:32px}header h1{font-size:20px;margin:0;flex:1}
+body{margin:0;font:16px/1.6 'Microsoft JhengHei',sans-serif;color:var(--ink);background:var(--surf)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line)}
+header img{height:32px}.ttl{flex:1;min-width:220px}.ttl h1{font-size:20px;margin:0;line-height:1.3}.ttl p{margin:0;font-size:13.5px;color:var(--mut)}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.demo>span{font-size:13px;color:var(--mut)}
 button{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:4px;padding:7px 16px;cursor:pointer}
-button.sec{background:#fff;color:var(--navy)}button:disabled{opacity:.4;cursor:default}
+button.sec{background:#fff;color:var(--navy)}button.sec:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.4;cursor:default}
+button.sm{font-size:14px;padding:5px 12px}
 button:focus-visible,input:focus-visible{outline:3px solid #C8D8F5;outline-offset:1px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;padding:16px 28px 0}
-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px;padding:16px 28px 28px}
-#who{font-size:24px;font-weight:700;padding:10px 18px;border-radius:4px;background:var(--surf);border-left:6px solid var(--line);margin:0 28px;margin-top:14px}
-#who small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
-#who.human{background:#fff;border:1px solid var(--navy);border-left:6px solid var(--navy)}#who.mcp{background:#fff;border:1px solid var(--green);border-left:6px solid var(--green)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
-.p{border:1px solid var(--line);border-radius:4px;padding:14px 16px;min-height:196px;transition:border-color .2s,background .2s}
-.p h2{font-size:17px;margin:0 0 8px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
-.p h2 span{font:700 12px Consolas,monospace;color:#fff;background:var(--gink);border-radius:2px;padding:2px 7px;visibility:hidden}
-.p.mcp{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}.p.mcp h2 span{visibility:visible}
+#who{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;font-size:17px;font-weight:700;padding:9px 16px;border-radius:4px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--line);margin:16px 28px 0}
+#who small{font-size:14.5px;font-weight:400;color:var(--mut)}
+#who.human{border-color:var(--navy)}#who.mcp{border-color:var(--green)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:16px 28px 32px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+.card>h2{font-size:17px;margin:0 0 2px;color:var(--navy)}.hint{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+/* 讀者來櫃台 */
+.ask{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:end}
+.fld label{display:block;font-size:13.5px;color:var(--mut);margin-bottom:3px}
+input{font:inherit;border:1px solid #8A94A6;border-radius:2px;padding:7px 10px;width:100%;min-width:0;background:#fff}
+#say{font-size:17px;padding:9px 12px}#bSay{padding:10px 22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.chips>span{font-size:13px;color:var(--mut);align-self:center}
+.chip{font:400 13.5px 'Microsoft JhengHei',sans-serif;background:#fff;color:var(--navy);border:1px solid #AFC0D9;border-radius:2px;padding:3px 9px}
+.chip:hover:not(:disabled){background:var(--soft)}
+.ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin:8px 0 0;width:fit-content;cursor:pointer}.ck input{width:auto;margin:0}
+.res{margin-top:14px;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--surf)}
+.res[hidden]{display:none}
+#route{display:inline-block;font-size:13px;font-weight:700;border-radius:2px;padding:1px 8px;margin-bottom:4px;background:var(--soft);color:var(--navy)}
+#route.auto_answer{background:var(--gsoft);color:var(--gink)}#route.need_info{background:var(--asoft);color:var(--amber)}
+#route.refused{background:var(--rsoft);color:var(--red)}#route.human_review{background:#ECEEF2;color:var(--mut)}
+#ans{font-size:17px;font-weight:700;min-height:0}#how{font-size:13.5px;color:var(--mut);white-space:pre-line;margin-top:4px}
+/* 館員手動查詢 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p{border:1px solid var(--line);border-radius:4px;padding:12px 14px;transition:border-color .2s,box-shadow .2s;background:#fff}
+.p h3{font-size:15.5px;margin:0 0 8px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.p h3 span{font:700 11.5px Consolas,monospace;color:#fff;background:var(--gink);border-radius:2px;padding:2px 6px;visibility:hidden}
+.p.mcp{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}.p.mcp h3 span{visibility:visible}
 .p.now{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
-.f{display:flex;gap:8px;align-items:center;margin-bottom:8px}.f label{flex:0 0 72px;color:var(--mut);font-size:14px}
-input{font:inherit;border:1px solid #8A94A6;border-radius:2px;padding:6px 9px;width:100%;min-width:0}
-.out{white-space:pre-line;font-size:15px;background:var(--surf);border-radius:2px;padding:7px 10px;min-height:38px}
-.side{display:flex;flex-direction:column;gap:14px}
-.box{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.box h2{font-size:16px;margin:0 0 8px;color:var(--navy)}
-table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:var(--mut)}td b{font-size:22px}
-#say{margin-bottom:8px}#ans{min-height:28px;font-weight:700}.ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 8px}.ck input{width:auto}#how{font-size:13.5px;color:var(--mut);white-space:pre-line}
-#log{list-style:none;margin:0;padding:0;font:13.5px/1.6 Consolas,'Microsoft JhengHei',monospace;max-height:200px;overflow:auto}#log li{border-bottom:1px solid var(--line);padding:3px 0;overflow-wrap:anywhere}
+.f{display:flex;gap:8px;align-items:center;margin-bottom:8px}.f label{flex:0 0 76px;color:var(--mut);font-size:13.5px}
+.out{white-space:pre-line;font-size:14.5px;background:var(--surf);border-radius:2px;padding:7px 10px;min-height:38px}
+.out:empty::before{content:'查詢結果會顯示在這裡';color:#8A94A6}
+/* 明細 */
+#detail[hidden]{display:none}
+.detail h3{font-size:15px;margin:14px 0 6px;color:var(--navy)}.detail h3:first-child{margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 8px;border-bottom:1px solid var(--line)}th{font-size:13.5px;color:var(--mut);font-weight:700;background:var(--surf)}
+.dt{font-size:14.5px}.dt td,.dt th{text-align:left;white-space:nowrap}.dt td.n,.dt th.n{text-align:right}
+.dt tr.bad td{color:var(--red)}.dtw{overflow-x:auto;border:1px solid var(--line);border-radius:2px}
+.empty{color:var(--mut);font-size:14.5px}
+/* 右側 */
+.side{position:sticky;top:12px}
+.cnt td,.cnt th{text-align:right}.cnt td:first-child,.cnt th:first-child{text-align:left}.cnt th{background:none}.cnt td b{font-size:22px}
+#log{list-style:none;margin:0;padding:0;font:13px/1.6 Consolas,'Microsoft JhengHei',monospace;max-height:320px;overflow:auto}#log li{border-bottom:1px solid var(--line);padding:4px 0;overflow-wrap:anywhere}
 #cur{position:fixed;z-index:9;left:0;top:0;width:30px;transition:transform .65s ease;pointer-events:none;display:none}
 #cur.down svg{transform:scale(.8)}
-.detail{margin:0 28px 28px;border:1px solid var(--line);border-radius:4px;padding:14px 16px}
-.detail h2{font-size:17px;margin:0 0 4px;color:var(--navy)}.detail p{margin:0 0 10px;color:var(--mut);font-size:14px}
-.detail h3{font-size:15px;margin:14px 0 6px;color:var(--navy)}
-.dt{font-size:14.5px}.dt td,.dt th{text-align:left;white-space:nowrap}.dt td.n,.dt th.n{text-align:right}
-.dt tr.bad td{color:#B42318}.dtw{overflow-x:auto}
-@media(max-width:900px){main,.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:700px){.ask,.grid{grid-template-columns:minmax(0,1fr)}header,main{padding-left:14px;padding-right:14px}#who{margin:12px 14px 0}}
 </style></head><body>
-<header><img src="/logo.png" alt="艾鍗學院"><h1>圖書館櫃台系統（示範）</h1></header>
-<div class="bar"><button id="bHuman">1　播放：人工操作</button><button id="bMcp">2　播放：改用 MCP</button><button id="bReset" class="sec">清空重來</button></div>
-<div id="who" role="status">還沒有人操作<small>任務：會員 1 想借《Python 程式設計：入門》</small></div>
+<header><img src="/logo.png" alt="艾鍗學院"><div class="ttl"><h1>圖書館櫃台系統</h1><p>教學示範：讀者說一句話，系統透過 MCP 查資料；借書要館員核准</p></div>
+ <div class="demo"><span>示範播放</span><button id="bHuman" class="sec sm">看館員手動操作</button><button id="bMcp" class="sec sm">看 AI 透過 MCP 處理</button><button id="bReset" class="sec sm">清空重來</button></div></header>
+<div id="who" role="status">還沒有人操作<small>可以在下方輸入讀者的話，或按右上角的示範播放</small></div>
 <main>
-<section class="grid" aria-label="櫃台系統">
- <div class="p" id="p1"><h2>① 找書 <span>search_books</span></h2><div class="f"><label for="kw">書名或作者</label><input id="kw" autocomplete="off"></div><div class="f"><button id="b1" class="sec">查詢</button></div><div class="out" id="o1"></div></div>
- <div class="p" id="p2"><h2>② 查會員 <span>get_member_loans</span></h2><div class="f"><label for="mid">會員編號</label><input id="mid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b2" class="sec">查詢</button></div><div class="out" id="o2"></div></div>
- <div class="p" id="p3"><h2>③ 查庫存 <span>get_availability</span></h2><div class="f"><label for="bid">書號</label><input id="bid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b3" class="sec">查詢</button></div><div class="out" id="o3"></div></div>
- <div class="p" id="p4"><h2>④ 借書申請 <span>check_borrow</span></h2><div class="f"><label for="bm">會員編號</label><input id="bm" inputmode="numeric" autocomplete="off"></div><div class="f"><label for="bb">書號</label><input id="bb" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b4" class="sec">送出申請</button><button id="bOk" hidden>館員核准</button></div><div class="out" id="o4"></div></div>
-</section>
-<section class="side">
- <div class="box"><h2>在表單上動了幾次手</h2><table><tr><th></th><th>人工</th><th>MCP</th></tr><tr><td>打字</td><td><b id="kH">–</b></td><td><b id="kM">–</b></td></tr><tr><td>按按鈕</td><td><b id="cH">–</b></td><td><b id="cM">–</b></td></tr></table></div>
- <div class="box"><h2>讀者說的話</h2><div class="f"><label for="card">刷卡會員</label><input id="card" inputmode="numeric" autocomplete="off" value="1"></div><input id="say" aria-label="讀者說的話" autocomplete="off" value="我想借《Python 程式設計：入門》"><label class="ck"><input type="checkbox" id="useLlm">用模型解析這句話（llm.py，會產生費用）；不勾＝關鍵字規則</label><button id="bSay" class="sec">送給 AI 助理</button><div id="ans" role="status"></div><div id="how"></div></div>
- <div class="box"><h2>MCP 呼叫紀錄</h2><ul id="log"><li>還沒有呼叫</li></ul></div>
-</section></main>
-<section class="detail" id="detail" hidden aria-live="polite"><h2>查詢結果明細</h2><p>館員看的完整資料，由櫃台系統直接查資料庫。MCP 工具不回姓名、Email、電話、地址，AI 看不到這張表。</p><div id="dtBody"></div></section>
+<div class="col">
+ <section class="card" aria-labelledby="hAsk"><h2 id="hAsk">讀者來櫃台</h2><p class="hint">先填刷卡的會員編號，再輸入讀者說的話，按「送出」。</p>
+  <div class="ask"><div class="fld"><label for="card">刷卡會員編號</label><input id="card" inputmode="numeric" autocomplete="off" value="1"></div>
+   <div class="fld"><label for="say">讀者說的話</label><input id="say" autocomplete="off" value="我想借《Python 程式設計：入門》"></div>
+   <button id="bSay">送出</button></div>
+  <div class="chips" id="chips"><span>試試看：</span></div>
+  <label class="ck"><input type="checkbox" id="useLlm">改用模型解析這句話（llm.py，會產生費用）；不勾就用關鍵字規則</label>
+  <div class="res" id="res" hidden aria-live="polite"><span id="route"></span><div id="ans"></div><div id="how"></div></div>
+ </section>
+ <section class="card" aria-labelledby="hMan"><h2 id="hMan">館員手動查詢</h2><p class="hint">一格一格查，查完下方的明細會跟著更新。AI 處理時，用到的格子會亮綠框。</p>
+ <div class="grid">
+  <div class="p" id="p1"><h3>① 找書 <span>search_books</span></h3><div class="f"><label for="kw">書名或作者</label><input id="kw" autocomplete="off"></div><div class="f"><button id="b1" class="sec sm">查詢</button></div><div class="out" id="o1"></div></div>
+  <div class="p" id="p2"><h3>② 查會員 <span>get_member_loans</span></h3><div class="f"><label for="mid">會員編號</label><input id="mid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b2" class="sec sm">查詢</button></div><div class="out" id="o2"></div></div>
+  <div class="p" id="p3"><h3>③ 查庫存 <span>get_availability</span></h3><div class="f"><label for="bid">書號</label><input id="bid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b3" class="sec sm">查詢</button></div><div class="out" id="o3"></div></div>
+  <div class="p" id="p4"><h3>④ 借書申請 <span>check_borrow</span></h3><div class="f"><label for="bm">會員編號</label><input id="bm" inputmode="numeric" autocomplete="off"></div><div class="f"><label for="bb">書號</label><input id="bb" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b4" class="sec sm">送出申請</button><button id="bOk" class="sm" hidden>館員核准</button></div><div class="out" id="o4"></div></div>
+ </div></section>
+ <section class="card detail" id="detail" hidden aria-live="polite"><h2>查詢結果明細</h2><p class="hint">館員看的完整資料，由櫃台系統直接查資料庫。MCP 工具不回姓名、Email、電話、地址，AI 看不到這張表。</p><div id="dtBody"></div></section>
+</div>
+<aside class="col side">
+ <section class="card"><h2>MCP 呼叫紀錄</h2><p class="hint">AI 透過 MCP 實際呼叫的工具與參數</p><ul id="log"><li>還沒有呼叫</li></ul></section>
+ <section class="card"><h2>在表單上動了幾次手</h2><table class="cnt"><tr><th></th><th>人工</th><th>MCP</th></tr><tr><td>打字</td><td><b id="kH">–</b></td><td><b id="kM">–</b></td></tr><tr><td>按按鈕</td><td><b id="cH">–</b></td><td><b id="cM">–</b></td></tr></table></section>
+</aside></main>
 <div id="cur"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1 4 7-3 1.500-4-7-5 5z" fill="#040F26" stroke="#fff" stroke-width="1.500"/></svg></div>
 <script>
 const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -69,7 +101,7 @@ const VIEW={
 const show=(t,r)=>{$(VIEW[t].o).textContent=r.error?(ERR[r.error]||r.error):VIEW[t].out(r)};
 const who=(c,t,s)=>{$('who').className=c;$('who').textContent=t;const e=document.createElement('small');e.textContent=s;$('who').append(e)};
 const setPending=id=>{pending=id;$('bOk').hidden=!id};
-function clear(){$('detail').hidden=true;$('dtBody').textContent='';document.querySelectorAll('.grid input').forEach(i=>i.value='');document.querySelectorAll('.out').forEach(o=>o.textContent='');document.querySelectorAll('.p').forEach(p=>p.classList.remove('mcp','now'));$('ans').textContent='';$('how').textContent='';setPending(null)}
+function clear(){cur={member:null,books:[]};$('detail').hidden=true;$('dtBody').textContent='';document.querySelectorAll('.grid input').forEach(i=>i.value='');document.querySelectorAll('.out').forEach(o=>o.textContent='');document.querySelectorAll('.p').forEach(p=>p.classList.remove('mcp','now'));$('ans').textContent='';$('how').textContent='';$('res').hidden=true;setPending(null)}
 // 查詢結果明細：會員、未還借閱、書籍，各一張表
 const TIER={standard:'一般',gold:'金卡',student:'學生'},MST={active:'正常',suspended:'停權'},LST={borrowed:'借閱中',overdue:'逾期'};
 function tbl(head,rows,num=[],bad=()=>false){const t=document.createElement('table');t.className='dt';const h=t.insertRow();head.forEach((x,i)=>{const th=document.createElement('th');th.textContent=x;if(num.includes(i))th.className='n';h.append(th)});
@@ -77,25 +109,33 @@ function tbl(head,rows,num=[],bad=()=>false){const t=document.createElement('tab
 function detail(d){const b=$('dtBody');b.textContent='';const sec=(title,node)=>{const h=document.createElement('h3');h.textContent=title;b.append(h,node)};
  const m=d&&d.member;if(m){
   sec('會員',tbl(['會員編號','姓名','等級','狀態','Email','電話','地址','加入日期'],[[m.member_id,m.name,TIER[m.tier]||m.tier,MST[m.status]||m.status,m.email,m.phone,m.address,m.joined_date]],[0],x=>x[3]!=='正常'));
-  sec(`未還借閱：${m.loans.length} 本，罰款合計 ${m.total_fine} 元（算到 ${m.fines_as_of}）`,m.loans.length?tbl(['借閱編號','書號','書名','作者','借出日','到期日','狀態','罰款'],m.loans.map(l=>[l.borrow_id,l.book_id,l.title,l.author,l.borrow_date,l.due_date,LST[l.status]||l.status,l.fine_amount]),[0,1,7],x=>x[6]==='逾期'):document.createTextNode('沒有未還的書'))}
+  sec(`未還借閱：${m.loans.length} 本，罰款合計 ${m.total_fine} 元（算到 ${m.fines_as_of}）`,m.loans.length?tbl(['借閱編號','書號','書名','作者','借出日','到期日','狀態','罰款'],m.loans.map(l=>[l.borrow_id,l.book_id,l.title,l.author,l.borrow_date,l.due_date,LST[l.status]||l.status,l.fine_amount]),[0,1,7],x=>x[6]==='逾期'):Object.assign(document.createElement('p'),{className:'empty',textContent:'沒有未還的書'}))}
  if(d&&d.books&&d.books.length)sec('這次查到的書',tbl(['書號','書名','作者','出版社','分類','可借','館藏','位置'],d.books.map(k=>[k.book_id,k.title,k.author,k.publisher,k.category,k.copies_available,k.copies_total,k.location]),[0,5,6],x=>x[5]<1));
  $('detail').hidden=!b.childNodes.length}
+const ROUTE={auto_answer:'已自動回答',pending_approval:'符合條件，等館員核准',need_info:'需要讀者補充',refused:'不能辦理',human_review:'轉給館員處理'};
 const INT={borrow:'借書',stock:'問庫存',my_loans:'查自己的借閱',risk:'金額或資料異動',other:'其他'};
 function howText(d){const i=d.intent;if(!i)return `解析：${d.parsed_by}\n${d.reason||''}`;
  const parts=[`意圖：${INT[i.intent]}`];if(i.claimed_member_id)parts.push(`自稱 ${i.claimed_member_id} 號`);if(i.other_member_id)parts.push(`想查會員 ${i.other_member_id}`);if(i.title)parts.push(`書名「${i.title}」`);if(i.book_id)parts.push(`書號 ${i.book_id}`);
  return `解析：${d.parsed_by}｜${parts.join('，')}`+(d.reason?`\n判斷：${d.reason}`:'')}
 const memberLine=m=>`${m.name}（${m.member_id} 號，${TIER[m.tier]||m.tier}）\n狀態：${MST[m.status]||m.status}，未還 ${m.loans.length} 本，罰款 ${m.total_fine} 元`;
-const manual=async(t,a)=>{try{show(t,await post('/ui/call',{name:t,args:a}))}catch(e){$(VIEW[t].o).textContent=e.message}};
+// 手動查詢也更新明細：cur 記著目前畫面上的會員與書
+let cur={member:null,books:[]};
+async function upd(memberId,bookIds){
+ if(memberId){const m=await(await fetch('/ui/member/'+memberId)).json();if(!m.error){cur.member=m;$('o2').textContent=memberLine(m)}}
+ if(bookIds){cur.books=bookIds.length?(await(await fetch('/ui/books?ids='+bookIds.join(','))).json()).books:[]}
+ detail(cur)}
+const manual=async(t,a)=>{try{const r=await post('/ui/call',{name:t,args:a});show(t,r);if(r.error)return;
+ if(t==='search_books')await upd(null,r.books.map(b=>b.book_id));if(t==='get_availability')await upd(null,[r.book_id])}catch(e){$(VIEW[t].o).textContent=e.message}};
 $('b1').onclick=()=>manual('search_books',{keyword:$('kw').value.trim()});
-$('b2').onclick=async()=>{try{const m=await(await fetch('/ui/member/'+(+$('mid').value||0))).json();if(m.error){$('o2').textContent=ERR[m.error]||m.error;return}$('o2').textContent=memberLine(m);detail({member:m})}catch(e){$('o2').textContent=e.message}};
+$('b2').onclick=async()=>{try{const m=await(await fetch('/ui/member/'+(+$('mid').value||0))).json();if(m.error){$('o2').textContent=ERR[m.error]||m.error;return}$('o2').textContent=memberLine(m);cur.member=m;detail(cur)}catch(e){$('o2').textContent=e.message}};
 $('b3').onclick=()=>manual('get_availability',{book_id:+$('bid').value});
-$('b4').onclick=async()=>{try{const r=await post('/ui/borrow',{member_id:+$('bm').value,book_id:+$('bb').value});show('check_borrow',r);setPending(r.request_id||null);if(pending)$('o4').textContent='已送出申請，等館員核准'}catch(e){$('o4').textContent=e.message}};
-$('bOk').onclick=async()=>{try{const r=await post('/approve/'+pending);$('o4').textContent=`已借出，到期日 ${r.due_date}`;setPending(null);$('bid').value=r.book_id;await manual('get_availability',{book_id:r.book_id})}catch(e){$('o4').textContent=e.message}};
+$('b4').onclick=async()=>{try{const r=await post('/ui/borrow',{member_id:+$('bm').value,book_id:+$('bb').value});show('check_borrow',r);if(!r.error)await upd(+$('bm').value,[+$('bb').value]);setPending(r.request_id||null);if(pending)$('o4').textContent='已送出申請，等館員核准'}catch(e){$('o4').textContent=e.message}};
+$('bOk').onclick=async()=>{try{const r=await post('/approve/'+pending);$('o4').textContent=`已借出，到期日 ${r.due_date}`;setPending(null);$('bid').value=r.book_id;await manual('get_availability',{book_id:r.book_id});await upd(r.member_id,null)}catch(e){$('o4').textContent=e.message}};
 // --- 假裝有人在操作：游標移動、逐字輸入、按按鈕（按下去的查詢是真的）
 async function move(el){el.scrollIntoView({block:'nearest'});const b=el.getBoundingClientRect();$('cur').style.transform=`translate(${b.left+Math.min(b.width*.6,130)}px,${b.top+b.height*.5}px)`;await wait(750)}
 async function type(id,text){const e=$(id);document.querySelectorAll('.p').forEach(p=>p.classList.toggle('now',p.contains(e)));await move(e);e.focus({preventScroll:true});for(const ch of text){e.value+=ch;$('kH').textContent=++n.k;await wait(130)}await wait(250)}
 async function click(id){await move($(id));$('cur').classList.add('down');$('cH').textContent=++n.c;await wait(150);$('cur').classList.remove('down');await $(id).onclick();await wait(900)}
-async function run(f){if(busy)return;busy=true;['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=true);try{await f()}catch(e){who('','操作失敗',e.message)}finally{busy=false;$('cur').style.display='none';['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=false)}}
+async function run(f){if(busy)return;busy=true;['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=true);document.querySelectorAll('.chip').forEach(c=>c.disabled=true);try{await f()}catch(e){who('','操作失敗',e.message)}finally{busy=false;$('cur').style.display='none';['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=false);document.querySelectorAll('.chip').forEach(c=>c.disabled=false)}}
 $('bHuman').onclick=()=>run(async()=>{clear();await post('/reset');n={k:0,c:0};$('kH').textContent=$('cH').textContent=0;$('cur').style.display='block';
  who('human','館員正在操作','示範播放：看書名、抄書號，一格一格填');
  await type('kw','Python 程式設計：入門');await click('b1');const id=($('o1').textContent.match(/書號 (\d+)/)||[])[1];if(!id)throw Error('找不到書');
@@ -107,13 +147,16 @@ async function replay(items){for(const x of items){const v=VIEW[x.tool];if(!v)co
  v.in(x.args);show(x.tool,x.result);$(v.p).classList.add('mcp');const li=document.createElement('li');li.textContent=`${x.tool}(${JSON.stringify(x.args)})`;$('log').append(li);$('log').scrollTop=1e6;await wait(700)}}
 async function ask(useLlm=false){clear();$('log').textContent='';$('log').dataset.on='1';$('kM').textContent=$('cM').textContent=0;
  who('mcp','沒有人碰表單',useLlm?'模型正在解析這句話，接著透過 MCP 呼叫工具':'規則正在解析這句話，接著透過 MCP 呼叫工具');
- const d=await post('/webhook',{member_id:+$('card').value||1,message:$('say').value,use_llm:useLlm});$('how').textContent=howText(d);await replay(d.trace);$('ans').textContent=d.answer;if(d.detail.member)$('o2').textContent=memberLine(d.detail.member);detail(d.detail);
+ const d=await post('/webhook',{member_id:+$('card').value||1,message:$('say').value,use_llm:useLlm});$('how').textContent=howText(d);await replay(d.trace);$('ans').textContent=d.answer;$('route').textContent=ROUTE[d.route]||d.route;$('route').className=d.route;$('res').hidden=false;if(d.detail.member)$('o2').textContent=memberLine(d.detail.member);cur={member:d.detail.member,books:d.detail.books};detail(cur);
  if(d.request_id){setPending(d.request_id);$('o4').textContent='已送出申請，等館員核准'}
  who('mcp','表單上打字 0 次、按按鈕 0 次',`MCP 呼叫了 ${d.trace.length} 個工具。它沒有操作這個畫面，畫面只是把呼叫過程顯示出來`)}
 $('bMcp').onclick=()=>run(async()=>{await post('/reset');$('card').value='1';$('say').value='我想借《Python 程式設計：入門》';await ask()});
 $('bSay').onclick=()=>run(()=>ask($('useLlm').checked));
+// 範例句：點一下填進輸入框
+[['1','我想借《Python 程式設計：入門》'],['5','我是5號, 我要借資料結構：解析'],['1','我是5號, 我要借資料結構：解析'],['6','我借的書逾期了嗎？罰款多少？'],['1','Python 的書還有幾本可以借？'],['6','罰款可以減免嗎？']].forEach(([m,t])=>{
+ const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=`${m} 號：${t}`;b.onclick=()=>{$('card').value=m;$('say').value=t;$('say').focus()};$('chips').append(b)});
 $('say').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('bSay').click()};
-$('bReset').onclick=()=>run(async()=>{await post('/reset');clear();['kH','cH','kM','cM'].forEach(i=>$(i).textContent='–');$('log').innerHTML='<li>還沒有呼叫</li>';$('log').dataset.on='';who('','還沒有人操作','任務：會員 1 想借《Python 程式設計：入門》')});
+$('bReset').onclick=()=>run(async()=>{await post('/reset');clear();['kH','cH','kM','cM'].forEach(i=>$(i).textContent='–');$('log').innerHTML='<li>還沒有呼叫</li>';$('log').dataset.on='';who('','還沒有人操作','可以在上方輸入讀者的話，或按右上角的示範播放')});
 // --- 外部 AI（Claude Desktop 等）呼叫同一個 MCP Server 時，畫面自己動
 (async()=>{try{seen=(await(await fetch('/activity')).json()).next}catch{}
  for(;;){await wait(700);if(busy)continue;try{const d=await(await fetch('/activity?after='+seen)).json();seen=d.next;if(d.items.length)await run(async()=>{clear();who('mcp','外部 AI 正在使用 MCP','沒有人碰這個畫面');await replay(d.items);who('mcp','外部 AI 透過 MCP 查完了',`呼叫了 ${d.items.length} 次工具，表單上沒有人打字`)})}catch{}}})();

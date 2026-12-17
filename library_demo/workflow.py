@@ -90,6 +90,13 @@ def ui_member(member_id: int):
     return library.member_profile(member_id) or {"error": "Member not found"}
 
 
+@router.get("/ui/books", include_in_schema=False)
+def ui_books(ids: str = ""):
+    """櫃台畫面的書籍明細：ids=11,12（最多 30 本）。"""
+    nums = [int(x) for x in ids.split(",") if x.strip().isdigit()][:30]
+    return {"books": library.book_details(nums)}
+
+
 @router.post("/ui/borrow", include_in_schema=False)
 def ui_borrow(args: dict):
     check = library.dispatch("check_borrow", args)
