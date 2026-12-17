@@ -59,7 +59,7 @@ py -3.12 -m venv .venv
 
 ## 資料與示範限制
 
-- 資料庫沒有放上 GitHub。從 GitHub 下載的人要自備有 `members`、`books`、`borrow_records` 三張表的 SQLite 檔，放在 `C:\SQLite.db`，或用環境變數 `LIBRARY_DB` 指定路徑。
+- 專案附了一份 `SQLite.db`，會員姓名、Email、電話、地址都是虛構的。程式先讀 `C:\SQLite.db`，沒有這個檔案才讀專案附的那份；也可以用環境變數 `LIBRARY_DB` 指定別的路徑。
 - `C:\SQLite.db` 只讀；`:8011` 啟動時複製到 `library_demo\data\library_lab.db`，核准借書只寫複本。
 - Demo 3 以關鍵字分流，`member_id` 由呼叫方提供，`/approve` 沒有館員身分驗證。這些是教學簡化，不能直接當正式系統的授權設計。
 - 罰款是資料庫快照的數字，算到 2025-08-18；書號 3、16 的館藏與未還筆數不一致。

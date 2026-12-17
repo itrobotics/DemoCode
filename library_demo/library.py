@@ -9,7 +9,9 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-DB = os.getenv("LIBRARY_DB") or r"C:\SQLite.db"
+# 順序：環境變數 LIBRARY_DB → C:\SQLite.db → 專案附的 SQLite.db
+DB = os.getenv("LIBRARY_DB") or (
+    r"C:\SQLite.db" if Path(r"C:\SQLite.db").exists() else str(Path(__file__).resolve().parent.parent / "SQLite.db"))
 # 資料庫是 2025-08-18 產生的快照，罰款金額也算到那一天為止
 FINES_AS_OF = "2025-08-18"
 

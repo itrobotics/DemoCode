@@ -9,3 +9,4 @@ __pycache__/
 library_demo/data/
 output/
 tmp/
+!/SQLite.db
