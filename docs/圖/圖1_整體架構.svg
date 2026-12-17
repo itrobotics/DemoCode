@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 432" role="img" aria-label="Demo 1、2 走 8010 讀原始資料；Demo 3 走 8011 讀練習複本，核准後才寫入" font-family="Microsoft JhengHei, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 432" role="img" aria-label="三個 Demo 都經 8010 用同一份資料庫；Demo 1、2 只查詢，Demo 3 館員核准後寫入" font-family="Microsoft JhengHei, sans-serif">
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#52647B"/></marker></defs>
 <rect width="760" height="432" fill="#fff"/>
 <rect x="5" y="5" width="750" height="190" rx="8" fill="#F3F7FC" stroke="#C9D7E8"/>
-<text x="20" y="28" font-size="15" font-weight="700" fill="#0C3680">Demo 1、2　原始資料：唯讀</text>
+<text x="20" y="28" font-size="15" font-weight="700" fill="#0C3680">Demo 1、2　只查詢</text>
 <text x="20" y="52" font-size="11" fill="#52647B">用戶端</text><text x="217" y="52" font-size="11" fill="#52647B">工具轉送</text><text x="430" y="52" font-size="11" fill="#52647B">常駐 HTTP 服務</text><text x="630" y="52" font-size="11" fill="#52647B">資料庫</text>
 <rect x="20" y="67" width="165" height="48" rx="5" fill="#fff" stroke="#6F8EB8"/>
 <text x="102" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">agent.py</text><text x="102" y="104" text-anchor="middle" font-size="10.5" fill="#52647B">mock 或 live</text>
@@ -15,22 +15,22 @@
 <rect x="430" y="67" width="160" height="113" rx="5" fill="#0C3680"/>
 <text x="510" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">:8010 api_server.py</text><text x="510" y="121" text-anchor="middle" font-size="11" fill="#E9F1FC">四個查詢路由</text><text x="510" y="144" text-anchor="middle" font-size="11" fill="#E9F1FC">library.py 固定 SQL</text><text x="510" y="164" text-anchor="middle" font-size="10.5" fill="#E9F1FC">mode=ro</text>
 <rect x="628" y="90" width="112" height="66" rx="5" fill="#fff" stroke="#0C3680" stroke-width="1.5"/>
-<text x="684" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text><text x="684" y="138" text-anchor="middle" font-size="10.5" fill="#52647B">原始資料</text>
+<text x="684" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text><text x="684" y="138" text-anchor="middle" font-size="10.5" fill="#52647B">Public\library</text>
 <g stroke="#52647B" stroke-width="1.6" fill="none" marker-end="url(#arrow)"><path d="M185 91 H214"/><path d="M185 156 H214"/><path d="M382 91 H427"/><path d="M382 156 H427"/><path d="M590 123 H625"/></g>
 <rect x="5" y="210" width="750" height="216" rx="8" fill="#F5FAF1" stroke="#C8DDBE"/>
-<text x="20" y="235" font-size="15" font-weight="700" fill="#346D2B">Demo 3　練習資料：核准後才寫入</text>
-<text x="20" y="258" font-size="11" fill="#52647B">入口</text><text x="217" y="258" font-size="11" fill="#52647B">分流與核准服務</text><text x="430" y="258" font-size="11" fill="#52647B">查詢路徑</text><text x="630" y="258" font-size="11" fill="#52647B">練習複本</text>
+<text x="20" y="235" font-size="15" font-weight="700" fill="#346D2B">Demo 3　同一份資料庫：核准後才寫入</text>
+<text x="20" y="258" font-size="11" fill="#52647B">入口</text><text x="217" y="258" font-size="11" fill="#52647B">分流與核准服務</text><text x="430" y="258" font-size="11" fill="#52647B">查詢路徑</text><text x="630" y="258" font-size="11" fill="#52647B">資料庫</text>
 <rect x="20" y="277" width="165" height="75" rx="5" fill="#fff" stroke="#6F8EB8"/>
 <text x="102" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">瀏覽器 / 測試程式</text><text x="102" y="320" text-anchor="middle" font-size="10.5" fill="#52647B">POST /webhook</text><text x="102" y="337" text-anchor="middle" font-size="10.5" fill="#52647B">POST /approve</text>
 <rect x="217" y="277" width="165" height="75" rx="5" fill="#EAF4E6" stroke="#5B9A48"/>
-<text x="299" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#346D2B">:8011 workflow.py</text><text x="299" y="320" text-anchor="middle" font-size="10.5" fill="#52647B">關鍵字規則分流</text><text x="299" y="337" text-anchor="middle" font-size="10.5" fill="#52647B">/approve 才執行寫入</text>
+<text x="299" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#346D2B">workflow.py（:8010）</text><text x="299" y="320" text-anchor="middle" font-size="10.5" fill="#52647B">關鍵字規則分流</text><text x="299" y="337" text-anchor="middle" font-size="10.5" fill="#52647B">/approve 才執行寫入</text>
 <rect x="430" y="277" width="160" height="75" rx="5" fill="#EAF4E6" stroke="#5B9A48"/>
-<text x="510" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#346D2B">本機 MCP 子程序</text><text x="510" y="317" text-anchor="middle" font-size="10.5" fill="#52647B">HTTP 回呼 :8011 查詢路由</text><text x="510" y="336" text-anchor="middle" font-size="10.5" fill="#52647B">library.py 讀複本</text>
+<text x="510" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="#346D2B">本機 MCP 子程序</text><text x="510" y="317" text-anchor="middle" font-size="10.5" fill="#52647B">HTTP 回呼 :8010 查詢路由</text><text x="510" y="336" text-anchor="middle" font-size="10.5" fill="#52647B">library.py 查詢</text>
 <rect x="628" y="277" width="112" height="75" rx="5" fill="#fff" stroke="#5B9A48" stroke-width="1.5"/>
-<text x="684" y="301" text-anchor="middle" font-size="11.5" font-weight="700" fill="#132941">library_lab.db</text><text x="684" y="321" text-anchor="middle" font-size="10.5" fill="#52647B">查詢讀取</text><text x="684" y="339" text-anchor="middle" font-size="10.5" fill="#52647B">核准寫入</text>
+<text x="684" y="301" text-anchor="middle" font-size="11.5" font-weight="700" fill="#132941">SQLite.db</text><text x="684" y="321" text-anchor="middle" font-size="10.5" fill="#52647B">查詢讀取</text><text x="684" y="339" text-anchor="middle" font-size="10.5" fill="#52647B">核准寫入</text>
 <g stroke="#52647B" stroke-width="1.6" fill="none" marker-end="url(#arrow)"><path d="M185 313 H214"/><path d="M382 313 H427"/><path d="M590 313 H625"/></g>
 <path d="M299 354 V387 H683 V355" fill="none" stroke="#5B9A48" stroke-width="1.8" marker-end="url(#arrow)"/>
 <text x="492" y="382" text-anchor="middle" font-size="10.5" fill="#346D2B">核准後：重查資格、扣庫存、新增紀錄</text>
-<path d="M684 158 V273" stroke="#8FA1B2" stroke-width="1.5" stroke-dasharray="5 5" fill="none" marker-end="url(#arrow)"/>
-<text x="697" y="204" font-size="10" fill="#52647B">啟動時</text><text x="697" y="218" font-size="10" fill="#52647B">複製</text>
+<path d="M684 158 V273" stroke="#8FA1B2" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+<text x="697" y="204" font-size="10" fill="#52647B">同一份</text><text x="697" y="218" font-size="10" fill="#52647B">檔案</text>
 </svg>

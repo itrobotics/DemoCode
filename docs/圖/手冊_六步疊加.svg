@@ -21,7 +21,7 @@
 <rect x="528" y="60" width="104" height="46" rx="4" fill="#DDEEDF" stroke="#55A933" stroke-width="1.8"/>
 <text x="580.0" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#24551C">library.py</text>
 <rect x="648" y="60" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
-<text x="700.0" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text>
+<text x="700.0" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text>
 <text x="700.0" y="96" text-anchor="middle" font-size="10.5" fill="#132941">唯讀</text>
 <circle cx="24" cy="147" r="13" fill="#0C3680"/><text x="24" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
 <line x1="152" y1="147" x2="286" y2="147" stroke="#7C8CA3" stroke-width="1.5" marker-end="url(#stepArr)"/>
@@ -39,7 +39,7 @@
 <rect x="528" y="124" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="580.0" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">library.py</text>
 <rect x="648" y="124" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
-<text x="700.0" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text>
+<text x="700.0" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text>
 <text x="700.0" y="160" text-anchor="middle" font-size="10.5" fill="#132941">唯讀</text>
 <circle cx="24" cy="211" r="13" fill="#0C3680"/><text x="24" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
 <line x1="152" y1="211" x2="286" y2="211" stroke="#7C8CA3" stroke-width="1.5" marker-end="url(#stepArr)"/>
@@ -57,7 +57,7 @@
 <rect x="528" y="188" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="580.0" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">library.py</text>
 <rect x="648" y="188" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
-<text x="700.0" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text>
+<text x="700.0" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text>
 <text x="700.0" y="224" text-anchor="middle" font-size="10.5" fill="#132941">唯讀</text>
 <circle cx="24" cy="275" r="13" fill="#0C3680"/><text x="24" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">4</text>
 <line x1="152" y1="275" x2="166" y2="275" stroke="#7C8CA3" stroke-width="1.5" marker-end="url(#stepArr)"/>
@@ -78,7 +78,7 @@
 <rect x="528" y="252" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="580.0" y="280" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">library.py</text>
 <rect x="648" y="252" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
-<text x="700.0" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text>
+<text x="700.0" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text>
 <text x="700.0" y="288" text-anchor="middle" font-size="10.5" fill="#132941">唯讀</text>
 <circle cx="24" cy="339" r="13" fill="#0C3680"/><text x="24" y="344" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">5</text>
 <line x1="152" y1="339" x2="166" y2="339" stroke="#7C8CA3" stroke-width="1.5" marker-end="url(#stepArr)"/>
@@ -99,7 +99,7 @@
 <rect x="528" y="316" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="580.0" y="344" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">library.py</text>
 <rect x="648" y="316" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
-<text x="700.0" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">C:\SQLite.db</text>
+<text x="700.0" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">SQLite.db</text>
 <text x="700.0" y="352" text-anchor="middle" font-size="10.5" fill="#132941">唯讀</text>
 <circle cx="24" cy="403" r="13" fill="#0C3680"/><text x="24" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">6</text>
 <line x1="152" y1="403" x2="166" y2="403" stroke="#7C8CA3" stroke-width="1.5" marker-end="url(#stepArr)"/>
@@ -116,11 +116,11 @@
 <text x="340.0" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">api_client.py</text>
 <rect x="408" y="380" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="460.0" y="400" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">同一組查詢</text>
-<text x="460.0" y="416" text-anchor="middle" font-size="10.5" fill="#132941">:8011</text>
+<text x="460.0" y="416" text-anchor="middle" font-size="10.5" fill="#132941">:8010</text>
 <rect x="528" y="380" width="104" height="46" rx="4" fill="#F3F7FC" stroke="#C9D7E8" stroke-width="1"/>
 <text x="580.0" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="#132941">library.py</text>
 <rect x="648" y="380" width="104" height="46" rx="4" fill="#DDEEDF" stroke="#55A933" stroke-width="1.8"/>
-<text x="700.0" y="400" text-anchor="middle" font-size="12" font-weight="700" fill="#24551C">練習複本</text>
+<text x="700.0" y="400" text-anchor="middle" font-size="12" font-weight="700" fill="#24551C">SQLite.db</text>
 <text x="700.0" y="416" text-anchor="middle" font-size="10.5" fill="#24551C">核准才寫入</text>
 <rect x="48" y="452" width="12" height="12" rx="2" fill="#DDEEDF" stroke="#55A933"/><text x="66" y="462" font-size="10.5" fill="#52647B">這一章的新角色</text>
 <rect x="168" y="452" width="12" height="12" rx="2" fill="#F3F7FC" stroke="#C9D7E8"/><text x="186" y="462" font-size="10.5" fill="#52647B">前面已經學過，直接沿用</text>
