@@ -1,52 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 485" role="img" aria-label="Demo 1 live 模式 Agent Loop 時序圖；mock 模式跳過模型" font-family="Microsoft JhengHei"><defs><marker id="m2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#5C6679"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 715" role="img" aria-label="Demo 1 live 模式 Agent Loop 時序圖，agent.py 經 api_client.py 呼叫 API；mock 模式跳過模型" font-family="Microsoft JhengHei"><defs><marker id="m2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#5C6679"/>
 </marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
-<rect x="95" y="122" width="660" height="132" fill="#F4F6F9"/>
-<text x="102" y="138" text-anchor="start" font-size="11" font-weight="700" fill="#0C3680">第 1 輪</text>
-<rect x="95" y="262" width="660" height="108" fill="#F4F6F9"/>
-<text x="102" y="278" text-anchor="start" font-size="11" font-weight="700" fill="#0C3680">第 2 輪</text>
-<rect x="95" y="378" width="660" height="40" fill="#F4F6F9"/>
-<text x="102" y="394" text-anchor="start" font-size="11" font-weight="700" fill="#0C3680">第 3 輪</text>
-<line x1="70" y1="50" x2="70" y2="450" stroke="#C8D8F5" stroke-dasharray="4 4"/>
-<line x1="220" y1="50" x2="220" y2="450" stroke="#C8D8F5" stroke-dasharray="4 4"/>
-<line x1="380" y1="50" x2="380" y2="450" stroke="#C8D8F5" stroke-dasharray="4 4"/>
-<line x1="540" y1="50" x2="540" y2="450" stroke="#C8D8F5" stroke-dasharray="4 4"/>
-<line x1="690" y1="50" x2="690" y2="450" stroke="#C8D8F5" stroke-dasharray="4 4"/>
-<rect x="5" y="10" width="130" height="40" rx="4" fill="#F4F6F9" stroke="#D9DEE7" stroke-width="1" stroke-dasharray=""/>
-<text x="70.0" y="34.5" text-anchor="middle" font-size="13" font-weight="700" fill="#040F26">使用者</text>
-<rect x="155" y="10" width="130" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2" stroke-dasharray=""/>
-<text x="220.0" y="34.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">LLM（live）</text>
-<rect x="315" y="10" width="130" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2" stroke-dasharray=""/>
-<text x="380.0" y="34.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">agent.py</text>
-<rect x="475" y="10" width="130" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2" stroke-dasharray=""/>
-<text x="540.0" y="34.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">api_server.py</text>
-<rect x="625" y="10" width="130" height="40" rx="4" fill="#fff" stroke="#0C3680" stroke-width="2.5" stroke-dasharray=""/>
-<text x="690.0" y="34.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">library.py</text>
-<line x1="70" y1="82" x2="377" y2="82" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="225.0" y="77" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">「《Python 程式設計：入門》還有幾本？」</text>
-<line x1="380" y1="110" x2="223" y2="110" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="300.0" y="105" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">問題 ＋ 工具清單</text>
-<line x1="220" y1="152" x2="377" y2="152" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="300.0" y="147" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">要求 search_books</text>
-<line x1="380" y1="176" x2="537" y2="176" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="460.0" y="171" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">GET /books</text>
-<line x1="540" y1="198" x2="687" y2="198" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="615.0" y="193" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">dispatch()：驗證、查詢</text>
-<line x1="690" y1="222" x2="383" y2="222" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
-<text x="535.0" y="217" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">書號 23</text>
-<line x1="380" y1="244" x2="223" y2="244" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
-<text x="300.0" y="239" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">結果加回對話</text>
-<line x1="220" y1="292" x2="377" y2="292" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="300.0" y="287" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">要求 get_availability(23)</text>
-<line x1="380" y1="316" x2="687" y2="316" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="535.0" y="311" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">GET /books/23/availability → dispatch()</text>
-<line x1="690" y1="340" x2="383" y2="340" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
-<text x="535.0" y="335" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">可借 3 本，A4-45</text>
-<line x1="380" y1="362" x2="223" y2="362" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
-<text x="300.0" y="357" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">結果加回對話</text>
-<line x1="220" y1="408" x2="377" y2="408" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="300.0" y="403" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">不再要工具，寫出答案</text>
-<line x1="380" y1="440" x2="73" y2="440" stroke="#5C6679" stroke-width="1.8"  marker-end="url(#m2)"/>
-<text x="225.0" y="435" text-anchor="middle" font-size="10.5" font-weight="400" fill="#040F26">「可借 3 本，位置 A4-45」</text>
-<text x="380" y="472" text-anchor="middle" font-size="11" fill="#52647B">圖示為 --live：模型決定兩次工具呼叫；預設 mock 略過模型，直接執行固定的兩次查詢。</text>
+<rect x="100" y="128" width="805" height="222" fill="#F4F6F9"/>
+<text x="108" y="145" text-anchor="start" font-size="12" font-weight="700" fill="#0C3680">第 1 輪</text>
+<rect x="100" y="360" width="805" height="222" fill="#F4F6F9"/>
+<text x="108" y="377" text-anchor="start" font-size="12" font-weight="700" fill="#0C3680">第 2 輪</text>
+<rect x="100" y="592" width="805" height="50" fill="#F4F6F9"/>
+<text x="108" y="609" text-anchor="start" font-size="12" font-weight="700" fill="#0C3680">第 3 輪</text>
+<line x1="68" y1="50" x2="68" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<line x1="208" y1="50" x2="208" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<line x1="363" y1="50" x2="363" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<line x1="518" y1="50" x2="518" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<line x1="683" y1="50" x2="683" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<line x1="842" y1="50" x2="842" y2="676" stroke="#C8D8F5" stroke-dasharray="4 4"/>
+<rect x="6" y="10" width="124" height="40" rx="4" fill="#F4F6F9" stroke="#D9DEE7" stroke-width="1"/>
+<text x="68" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#040F26">使用者</text>
+<rect x="146" y="10" width="124" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2"/>
+<text x="208" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C3680">LLM（live）</text>
+<rect x="301" y="10" width="124" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2"/>
+<text x="363" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C3680">agent.py</text>
+<rect x="456" y="10" width="124" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2"/>
+<text x="518" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C3680">api_client.py</text>
+<rect x="621" y="10" width="124" height="40" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2"/>
+<text x="683" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C3680">api_server.py</text>
+<rect x="780" y="10" width="124" height="40" rx="4" fill="#fff" stroke="#0C3680" stroke-width="2.5"/>
+<text x="842" y="34.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0C3680">library.py</text>
+<line x1="68" y1="84" x2="360" y2="84" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="215.5" y="78" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">「《Python 程式設計：入門》還有幾本？」</text>
+<line x1="363" y1="114" x2="211" y2="114" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="285.5" y="108" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">問題 ＋ 工具清單</text>
+<line x1="208" y1="164" x2="360" y2="164" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="285.5" y="158" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">要 search_books</text>
+<line x1="363" y1="190" x2="515" y2="190" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="440.5" y="184" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">call_api()</text>
+<rect x="456" y="201" width="124" height="22" rx="4" fill="#fff" stroke="#1D4A9C"/>
+<text x="518" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0C3680">檢查參數格式</text>
+<line x1="518" y1="246" x2="680" y2="246" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="600.5" y="240" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">GET /books</text>
+<line x1="683" y1="270" x2="839" y2="270" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="762.5" y="264" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">dispatch()</text>
+<line x1="842" y1="294" x2="521" y2="294" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="680.0" y="288" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">書號 23</text>
+<line x1="518" y1="316" x2="366" y2="316" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="440.5" y="310" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">查詢結果</text>
+<line x1="363" y1="340" x2="211" y2="340" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="285.5" y="334" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">結果加回對話</text>
+<line x1="208" y1="396" x2="360" y2="396" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="285.5" y="390" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">要 get_availability(23)</text>
+<line x1="363" y1="422" x2="515" y2="422" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="440.5" y="416" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">call_api()</text>
+<rect x="456" y="433" width="124" height="22" rx="4" fill="#fff" stroke="#1D4A9C"/>
+<text x="518" y="448" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0C3680">檢查參數格式</text>
+<line x1="518" y1="478" x2="680" y2="478" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="591.5" y="472" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">GET /books/23/availability</text>
+<line x1="683" y1="502" x2="839" y2="502" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="762.5" y="496" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">dispatch()</text>
+<line x1="842" y1="526" x2="521" y2="526" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="680.0" y="520" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">可借 3 本，A4-45</text>
+<line x1="518" y1="548" x2="366" y2="548" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="440.5" y="542" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">查詢結果</text>
+<line x1="363" y1="572" x2="211" y2="572" stroke="#5C6679" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+<text x="285.5" y="566" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">結果加回對話</text>
+<line x1="208" y1="630" x2="360" y2="630" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="285.5" y="624" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">不再要工具，寫出答案</text>
+<line x1="363" y1="666" x2="71" y2="666" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m2)"/>
+<text x="215.5" y="660" text-anchor="middle" font-size="11.5" font-weight="400" fill="#040F26">「可借 3 本，位置 A4-45」</text>
+<text x="455.0" y="702" text-anchor="middle" font-size="12" font-weight="400" fill="#52647B">圖示為 --live：模型決定兩次工具呼叫；預設 mock 略過模型，直接執行固定的兩次查詢。</text>
 </svg>

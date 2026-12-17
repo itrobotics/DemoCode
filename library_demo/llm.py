@@ -1,6 +1,7 @@
 """LLM 轉接器：Agent Loop 不綁特定一家。要用哪家，由 .env 決定。
 
-每個轉接器都提供同樣兩個方法：
+每個轉接器都提供同樣三個方法：
+  add_question(text)   → 把使用者的一句話加進對話
   ask()                → (文字, [(呼叫編號, 工具名稱, 參數), ...])
   add_results(results) → 把 [(呼叫編號, 結果), ...] 加回對話
 """
@@ -35,14 +36,17 @@ def explain(e):
 class OpenAIAdapter:
     """OpenAI 的 Chat Completions 格式。Gemini、vLLM、Ollama 也接受。"""
 
-    def __init__(self, key, model, url, system, question, tools):
+    def __init__(self, key, model, url, system, tools):
         from openai import OpenAI
         self.client = OpenAI(api_key=key, base_url=url, timeout=60, max_retries=0)
-        self.messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+        self.messages = [{"role": "system", "content": system}]
         self.args = {"model": model, "tools": [{"type": "function", "function": {
             "name": n, "description": d, "parameters": s}} for n, d, s in tools]}
         if model.startswith("gpt-6"):  # 這一代在 Chat Completions 用工具，必須關掉推理
             self.args["reasoning_effort"] = "none"
+
+    def add_question(self, text):
+        self.messages.append({"role": "user", "content": text})
 
     def ask(self):
         from openai import APIError
@@ -69,12 +73,15 @@ class OpenAIAdapter:
 class ClaudeAdapter:
     """Anthropic 官方 SDK 的 Messages API。"""
 
-    def __init__(self, key, model, url, system, question, tools):
+    def __init__(self, key, model, url, system, tools):
         from anthropic import Anthropic
         self.client = Anthropic(api_key=key, base_url=url, timeout=60, max_retries=0)
-        self.messages = [{"role": "user", "content": question}]
+        self.messages = []
         self.args = {"model": model, "max_tokens": 16000, "system": system,
                      "tools": [{"name": n, "description": d, "input_schema": s} for n, d, s in tools]}
+
+    def add_question(self, text):
+        self.messages.append({"role": "user", "content": text})
 
     def ask(self):
         from anthropic import APIError
@@ -94,7 +101,7 @@ class ClaudeAdapter:
              "is_error": "error" in r} for i, r in results]})
 
 
-def connect(system, question, tools, provider=None):
+def connect(system, tools, provider=None):
     """依 .env 選一家，回傳 (說明文字, 轉接器)。只讀 .env，不讀系統環境變數，免得用到別的專案的金鑰。"""
     env = {k: (v or "").strip() for k, v in dotenv_values(ENV, encoding="utf-8-sig").items()}
     ready = [p for p, v in PROVIDERS.items() if env.get("CUSTOM_BASE_URL" if p == "custom" else v[1])]
@@ -115,4 +122,4 @@ def connect(system, question, tools, provider=None):
     adapter = ClaudeAdapter if provider == "claude" else OpenAIAdapter
     # 自架服務多半不檢查金鑰，但 SDK 不接受空值
     return f"{name} / {model}", adapter(env.get(key_field) or "none", model, url or env["CUSTOM_BASE_URL"],
-                                        system, question, tools)
+                                        system, tools)

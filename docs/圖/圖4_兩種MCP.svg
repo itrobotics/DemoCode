@@ -22,6 +22,7 @@
 <text x="552.5" y="117.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">get_availability</text>
 <text x="552.5" y="135.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">get_member_loans</text>
 <text x="552.5" y="153.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">check_borrow</text>
+<text x="552.5" y="171.5" text-anchor="middle" font-size="11" font-weight="700" fill="#4A5568">經 api_client.py</text>
 <rect x="635" y="85" width="50" height="56" rx="4" fill="#fff" stroke="#0C3680" stroke-width="2.5" stroke-dasharray=""/>
 <text x="660.0" y="108.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">API</text>
 <text x="660.0" y="126.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">:8010</text>

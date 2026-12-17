@@ -1,4 +1,6 @@
-"""Demo 1：Agent Loop，透過 REST API 讀 SQLite。預設 mock，加 --live 才呼叫模型。"""
+"""Demo 1：Agent Loop，透過 REST API 讀 SQLite。預設 mock，加 --live 才呼叫模型。
+
+--live 後面有問題：問一題就結束。沒有問題：進入終端機對話，可以一直追問。"""
 import argparse
 
 from api_client import PATHS, call_api
@@ -19,14 +21,13 @@ def tool_schema(model):
 TOOLS = [(n, SPECS[n][0], tool_schema(SPECS[n][1])) for n in PATHS]
 
 
-def run_live(question, provider=None):
-    name, llm = connect(SYSTEM, question, TOOLS, provider)
-    print(f"[LIVE] {name}：{question}")
+def answer(llm, question):
+    """回答一題：問模型 → 執行它要的工具 → 結果送回去，直到模型不再要工具。"""
+    llm.add_question(question)
     for step in range(6):  # 煞車：最多 6 輪
         text, calls = llm.ask()
         if not calls:
-            print("[FINAL]", text)
-            return
+            return text
         results = []
         for call_id, tool, args in calls:
             result = call_api(tool, args)
@@ -34,6 +35,35 @@ def run_live(question, provider=None):
             results.append((call_id, result))
         llm.add_results(results)
     raise LLMError("超過 6 輪，停止")
+
+
+def run_live(question, provider=None):
+    """只問一題就結束。"""
+    name, llm = connect(SYSTEM, TOOLS, provider)
+    print(f"[LIVE] {name}：{question}")
+    print("[FINAL]", answer(llm, question))
+
+
+def run_chat(provider=None):
+    """終端機對話：同一個 llm 一直用下去，所以模型記得前面問過什麼。"""
+    name, llm = connect(SYSTEM, TOOLS, provider)
+    print(f"[LIVE] {name}\n輸入問題後按 Enter；輸入 exit 離開。每一題都會呼叫模型，會產生費用。")
+    while True:
+        try:
+            question = input("\n你 > ").strip()
+            if question.lower() in ("exit", "quit"):
+                break
+            if not question:
+                continue
+            before = len(llm.messages)
+            print("（思考中…）")
+            print("\nAI >", answer(llm, question))
+        except LLMError as e:
+            del llm.messages[before:]  # 這題沒答完，整題拿掉，下一題才接得下去
+            print("[錯誤]", e)
+        except (EOFError, KeyboardInterrupt):  # Ctrl+Z 或 Ctrl+C
+            break
+    print("\n再見")
 
 
 def run_mock():
@@ -51,12 +81,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--live", action="store_true", help="呼叫真的模型，會產生費用")
     p.add_argument("--provider", choices=PROVIDERS, help="臨時換一家，不改 .env")
-    p.add_argument("question", nargs="?", default=QUESTION)
+    p.add_argument("question", nargs="?", help="搭配 --live；不填就進入對話")
     a = p.parse_args()
     if not a.live:
         run_mock()
     else:
         try:
-            run_live(a.question, a.provider)
+            if a.question:
+                run_live(a.question, a.provider)
+            else:
+                run_chat(a.provider)
         except LLMError as e:
             raise SystemExit(str(e))

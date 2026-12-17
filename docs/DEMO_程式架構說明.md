@@ -24,7 +24,7 @@
 | `lab.py serve` | 終端機 A；持續執行 | 啟動 `:8010` 和 `:8011` 兩個 HTTP 服務 | 無 |
 | `api_server.py` | 本機常駐服務，`:8010` | 對原始資料庫提供四個唯讀查詢路由 | 無 |
 | `workflow.py` | 本機常駐服務，`:8011` | 收 HTTP 請求；處理 `/webhook` 時也當 MCP Client，另有待核准與核准寫入 | **無；用關鍵字規則模擬助理判斷** |
-| `agent.py` | 終端機 B，執行完即結束 | 自己寫的 Agent Loop：送問題、執行工具、回填結果 | 預設 mock 無模型；`--live` 才呼叫模型 |
+| `agent.py` | 終端機 B，執行完即結束；`--live` 不帶問題時，輸入 `exit` 才結束 | 自己寫的 Agent Loop：送問題、執行工具、回填結果 | 預設 mock 無模型；`--live` 才呼叫模型 |
 | `llm.py` | 由 `agent.py --live` 載入 | Claude／OpenAI 格式轉接器；模型服務在電腦外部或自架服務 | 有 |
 | `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP，透過 HTTP 轉送到 API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
 | `mcp_probe.py` | 終端機 B，執行完即結束 | 固定腳本的 MCP Client，列工具並呼叫工具 | 無 |
@@ -65,7 +65,7 @@
 
 **預設 `agent.py`：** `run_mock()` 把兩次工具呼叫寫死。資料庫查詢是真的；工具選擇與最後一句回答不是模型產生。這適合講解迴圈形狀，但不能用來證明 AI 會選工具。
 
-**`agent.py --live`：** `agent.py` 把問題與四個工具的說明、參數格式交給 `llm.py`；模型回工具名稱與參數；`api_client.py` 驗證後打 `:8010`；結果加回模型對話，最多 6 輪。模型只提出呼叫要求，不執行 SQL。
+**`agent.py --live`：** `agent.py` 把問題與四個工具的說明、參數格式交給 `llm.py`；模型回工具名稱與參數；`api_client.py` 驗證後打 `:8010`；結果加回模型對話，每一題最多 6 輪。模型只提出呼叫要求，不執行 SQL。`--live` 後面有問題時，`run_live()` 問一題就結束；沒有問題時，`run_chat()` 讓人在終端機連續追問。兩者都用 `answer()` 跑 Agent Loop，差別在 `run_chat()` 一直沿用同一份對話紀錄。
 
 ![圖 4　llm.py 把不同模型的訊息格式轉成同一個 Agent Loop 介面](圖/圖3_LLM轉接器.svg)
 

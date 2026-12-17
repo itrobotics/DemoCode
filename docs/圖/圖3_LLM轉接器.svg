@@ -5,10 +5,11 @@
 <text x="75.0" y="107.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">agent.py</text>
 <text x="75.0" y="125.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">Agent Loop，只寫一份</text>
 <rect x="200" y="60" width="150" height="104" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2" stroke-dasharray=""/>
-<text x="275.0" y="89.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">llm.py</text>
-<text x="275.0" y="107.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">問模型 ask()</text>
-<text x="275.0" y="125.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">交回結果 add_results()</text>
-<text x="275.0" y="143.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">照 .env 選一家</text>
+<text x="275.0" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">llm.py</text>
+<text x="275.0" y="101" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">加入問題 add_question()</text>
+<text x="275.0" y="118" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">問模型 ask()</text>
+<text x="275.0" y="135" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">交回結果 add_results()</text>
+<text x="275.0" y="152" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">照 .env 選一家</text>
 <rect x="410" y="30" width="150" height="64" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.2" stroke-dasharray=""/>
 <text x="485.0" y="57.5" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">ClaudeAdapter</text>
 <text x="485.0" y="75.5" text-anchor="middle" font-size="11" font-weight="400" fill="#4A5568">Anthropic 官方 SDK</text>
