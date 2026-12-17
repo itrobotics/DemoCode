@@ -19,6 +19,10 @@
 
 ![圖 2　終端機 A 啟動兩個常駐服務；其他程式按示範需要才啟動](圖/圖7_啟動與程序.svg)
 
+**`api_client.py` 和 `api_server.py` 是一對：** 前者送出請求，後者接收請求。`agent.py` 和 `mcp_server.py` 都不自己寫 HTTP 呼叫，而是共用 `api_client.py` 的 `call_api()`。所以 `mcp_server.py` 對 Claude 來說是提供工具的伺服端，對 API 來說卻是用戶端。
+
+**「AI Agent」在這份教材有三種不同意思。** `agent.py --live` 是真的模型選工具，`agent.py` 預設模式只是固定腳本重現 Agent Loop。Claude Desktop 若連上 `library-lab`，由 Claude 扮演 Agent，`mcp_server.py` 只提供工具。Demo 3 的 `workflow.py` 扮演「櫃台助理」，但由規則決定分流，沒有呼叫模型。
+
 | 程式 | 執行位置與生命週期 | 職責 | 模型參與 |
 |---|---|---|---|
 | `lab.py serve` | 終端機 A；持續執行 | 啟動 `:8010` 和 `:8011` 兩個 HTTP 服務 | 無 |
@@ -26,14 +30,12 @@
 | `workflow.py` | 本機常駐服務，`:8011` | 收 HTTP 請求；處理 `/webhook` 時也當 MCP Client，另有待核准與核准寫入 | **無；用關鍵字規則模擬助理判斷** |
 | `agent.py` | 終端機 B，執行完即結束；`--live` 不帶問題時，輸入 `exit` 才結束 | 自己寫的 Agent Loop：送問題、執行工具、回填結果 | 預設 mock 無模型；`--live` 才呼叫模型 |
 | `llm.py` | 由 `agent.py --live` 載入 | Claude／OpenAI 格式轉接器；模型服務在電腦外部或自架服務 | 有 |
-| `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP，透過 HTTP 轉送到 API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
+| `api_client.py` | 不單獨執行；由 `agent.py` 或 `mcp_server.py` 載入，在它們的程序裡執行 | **HTTP 用戶端**：檢查參數格式、對照 API 路徑、送 GET 給 `:8010` 或 `:8011` | 無 |
+| `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP 呼叫，交給 `api_client.py` 打 HTTP API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
+| `library.py` | 不單獨執行；`api_server.py`、`workflow.py` 載入它查資料庫，用戶端載入它只拿工具說明與參數格式 | 工具規格 `SPECS`、固定 SQL、唯讀開啟 SQLite | 無 |
 | `mcp_probe.py` | 終端機 B，執行完即結束 | 固定腳本的 MCP Client，列工具並呼叫工具 | 無 |
 | `demo_workflow.py` | 終端機 B，執行完即結束 | 對 `:8011` 送十種測試訊息 | 無 |
 | `ui.html` | 本機瀏覽器，由 `:8011` 提供 | 顯示櫃台畫面；人工操作和 MCP 過程的視覺示範 | 無 |
-
-**「AI Agent」在這份教材有三種不同意思。** `agent.py --live` 是真的模型選工具，`agent.py` 預設模式只是固定腳本重現 Agent Loop。Claude Desktop 若連上 `library-lab`，由 Claude 扮演 Agent，`mcp_server.py` 只提供工具。Demo 3 的 `workflow.py` 扮演「櫃台助理」，但由規則決定分流，沒有呼叫模型。
-
-
 
 ## 3. 啟動順序與程序關係
 
