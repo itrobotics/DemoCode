@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762 184" role="img" aria-label="MCP Client 經 stdio 呼叫 mcp_server.py 的四個工具，再由 api_client.py 以 HTTP 查 api_server.py" font-family="Microsoft JhengHei"><defs><marker id="m3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#5C6679"/>
+</marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="8" y="52" width="130" height="66" rx="4" fill="#F4F6F9" stroke="#AFC0D2" stroke-width="1.3"/>
+<text x="73.0" y="71.0" text-anchor="middle" font-size="13" font-weight="700" fill="#040F26">MCP Client</text>
+<text x="73.0" y="89.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">Claude Desktop</text>
+<text x="73.0" y="107.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">或 mcp_probe.py</text>
+<rect x="190" y="14" width="298" height="142" rx="4" fill="#FAFBFD" stroke="#AFC0D2" stroke-dasharray="5 3"/>
+<text x="339" y="174" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4A5568">同一個子程序，由 MCP Client 啟動</text>
+<rect x="200" y="28" width="136" height="114" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.3"/>
+<text x="268.0" y="53.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">mcp_server.py</text>
+<text x="268.0" y="71.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">search_books</text>
+<text x="268.0" y="89.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">get_availability</text>
+<text x="268.0" y="107.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">get_member_loans</text>
+<text x="268.0" y="125.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">check_borrow</text>
+<rect x="382" y="52" width="98" height="66" rx="4" fill="#E7EDF7" stroke="#1D4A9C" stroke-width="1.3"/>
+<text x="431.0" y="80.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">api_client.py</text>
+<text x="431.0" y="98.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">檢查參數格式</text>
+<rect x="538" y="52" width="102" height="66" rx="4" fill="#fff" stroke="#0C3680" stroke-width="1.3"/>
+<text x="589.0" y="80.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0C3680">api_server.py</text>
+<text x="589.0" y="98.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">:8010</text>
+<rect x="676" y="52" width="78" height="66" rx="4" fill="#F4F6F9" stroke="#5C6679" stroke-width="1.3"/>
+<text x="715.0" y="71.0" text-anchor="middle" font-size="13" font-weight="700" fill="#040F26">library.py</text>
+<text x="715.0" y="89.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">固定 SQL</text>
+<text x="715.0" y="107.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4A5568">唯讀</text>
+<line x1="138" y1="85" x2="197" y2="85" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m3)"/>
+<text x="167.0" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A5568">stdio</text>
+<line x1="336" y1="85" x2="379" y2="85" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m3)"/>
+<text x="357.0" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A5568"></text>
+<line x1="480" y1="85" x2="535" y2="85" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m3)"/>
+<text x="507.0" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A5568">HTTP</text>
+<line x1="640" y1="85" x2="673" y2="85" stroke="#5C6679" stroke-width="1.8" marker-end="url(#m3)"/>
+<text x="656.0" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A5568"></text>
+</svg>

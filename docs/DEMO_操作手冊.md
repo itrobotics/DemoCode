@@ -19,7 +19,7 @@
 
 1. `C:\SQLite.db` 存在；沒有這個檔案時，程式會改讀專案附的 `SQLite.db`。第 1 到 5 章只讀它，第 6 章啟動時會複製一份來練習。
 2. 專案內的 `.venv\Scripts\python.exe` 可用。換了電腦先依 README 重建環境。
-3. 大部分示範**不需要模型金鑰**。只有 `agent.py --live` 要金鑰，第 5 章要用 Claude Desktop；通用 SQLite MCP 對照另需 `uvx`。
+3. 大部分示範**不需要模型金鑰**。只有 `agent.py --live` 要金鑰，第 5 章要用 Claude Desktop。
 
 開兩個 PowerShell 視窗，兩邊都先執行：
 
@@ -223,19 +223,7 @@ api_server.py ─dispatch()→ library.py ─唯讀→ C:\SQLite.db
 
 `stdio` 是兩個程序間的 stdin／stdout **管線**：`mcp_probe.py` 寫入子程序的 stdin，從它的 stdout 讀回 MCP 回應。PowerShell 上看到的是 `mcp_probe.py` 自己 `print(...)` 的內容。
 
-**講：** `mcp_server.py` 由使用它的程式啟動，用完就結束，所以不必先開它。要先開的是終端機 A 的 API。
-
-### 4-4 對照通用 SQLite MCP（選做）
-
-這一步需要 `uvx`；程式會先複製一份資料庫到暫存目錄，所有 SQL 都在複本上跑。
-
-```powershell
-.\.venv\Scripts\python.exe library_demo\mcp_probe.py --generic
-```
-
-預期 `read_query` 能讀到會員姓名、Email、電話，`write_query` 能把複本的 36 筆罰款改成 0。這個測試使用**另一個** `mcp-server-sqlite`，與本專案的四個工具不同，且不改 `C:\SQLite.db`。
-
-**講：** MCP 協定本身不決定權限；能做什麼由 Server 提供的工具決定。通用 SQL 工具適合在自己的測試資料上探索。圖書館版只提供明確的查詢能力。
+**講：** `mcp_server.py` 由使用它的程式啟動，用完就結束，所以不必先開它。要先開的是終端機 A 的 API。AI 能做什麼，由 Server 提供的工具決定；這裡四個工具都只能查詢。
 
 ## 5. 換成真的 AI：Claude Desktop
 
@@ -398,7 +386,6 @@ READY: http://127.0.0.1:8011/ (API: :8010/docs, :8011/docs)
 | `--live` 說金鑰或模型錯誤 | 檢查 `.env` 的金鑰、`_MODEL`、`LLM_PROVIDER` |
 | Git Bash 顯示 Python 指令找不到 | 這份手冊的 `.\...` 指令是 PowerShell 語法，改用 PowerShell |
 | 中文亂碼 | 在終端機先設 `$env:PYTHONUTF8='1'` |
-| `--generic` 找不到 `uvx` | 安裝並確認 uv 可在 PowerShell 使用；此步可略過 |
 | 庫存數字與手冊不同 | 在 `:8011/docs` 執行 `POST /reset`；Claude 用 `:8010`，本來就不會看到複本借出的書 |
 | port 8010 或 8011 被占用 | 用 `Get-NetTCPConnection -LocalPort 8010 -State Listen` 查程序；確認後再處理 |
 

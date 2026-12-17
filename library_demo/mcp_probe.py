@@ -1,10 +1,8 @@
-"""不用模型的 MCP Client。--generic 改連學生學過的 mcp-server-sqlite（用資料庫複本）做對照。"""
-import argparse
+"""不用模型的 MCP Client：啟動 mcp_server.py，列出工具，再依固定順序呼叫。"""
 import asyncio
 import json
 import os
 import sys
-import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -18,14 +16,13 @@ call(s, "get_member_loans", {"member_id": 6})   # 執行：查會員 6 的借閱
 '''
 
 @asynccontextmanager
-async def session_scope(params=None, api=None):
-    if params is None:
-        env = {**os.environ, "PYTHONUTF8": "1"}
-        if api:
-            env["LIBRARY_API"] = api
-            env["LIBRARY_SOURCE"] = "workflow"
-        params = StdioServerParameters(command=sys.executable, env=env,
-                                       args=[str(Path(__file__).with_name("mcp_server.py"))])
+async def session_scope(api=None):
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    if api:
+        env["LIBRARY_API"] = api
+        env["LIBRARY_SOURCE"] = "workflow"
+    params = StdioServerParameters(command=sys.executable, env=env,
+                                   args=[str(Path(__file__).with_name("mcp_server.py"))])
     with open(os.devnull, "w") as quiet:
         async with stdio_client(params, errlog=quiet) as (reader, writer):
             async with ClientSession(reader, writer) as session:
@@ -55,27 +52,7 @@ async def library():
         print("[tools/call] get_member_loans =>", await call(s, "get_member_loans", {"member_id": 6}))
 
 
-async def generic():
-    from workflow import copy_db
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        db = Path(tmp) / "copy.db"
-        copy_db(db)
-        params = StdioServerParameters(command="uvx", env=dict(os.environ), args=[
-            "--python", "3.12", "--with", "mcp==1.6.0", "--with", "pydantic==2.11.7",
-            "mcp-server-sqlite", "--db-path", str(db)])
-        async with session_scope(params) as s:
-            for t in (await s.list_tools()).tools:
-                print("[tools/list]", t.name, list(t.inputSchema.get("properties", {})))
-            for tool, sql in (("read_query", "SELECT name, email, phone FROM members LIMIT 2"),
-                              ("write_query", "UPDATE borrow_records SET fine_amount = 0")):
-                r = await s.call_tool(tool, {"query": sql})
-                print(f"[tools/call] {tool}: {sql}\n   =>", r.content[0].text)
-    print("以上在複本執行，C:\\SQLite.db 沒有被改到")
-
-
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--generic", action="store_true")
-    error = asyncio.run(generic() if p.parse_args().generic else library())
+    error = asyncio.run(library())
     if error:
         raise SystemExit(error)

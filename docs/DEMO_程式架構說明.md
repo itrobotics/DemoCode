@@ -83,7 +83,7 @@
 
 ## 5. Demo 2：MCP 把現有 API 包成工具
 
-![圖 5　兩種 MCP 開放的能力不同：通用 SQL 與四個限定工具](圖/圖4_兩種MCP.svg)
+![圖 5　MCP Client 只看得到四個查詢工具，資料由 API 取得](圖/圖4_MCP資料流.svg)
 
 `mcp_server.py` 宣告 `search_books`、`get_availability`、`get_member_loans`、`check_borrow` 四個工具。MCP Host 先用 `tools/list` 取得清單，再用 `tools/call` 呼叫。每個工具都透過 `api_client.py` 轉到 REST API；MCP 子程序本身不連資料庫。
 
@@ -94,8 +94,6 @@
 | `mcp_probe.py` | 程式寫死呼叫順序 | 無 | 驗證工具清單與資料流 |
 | Claude Desktop | Claude 判斷 | 有 | 真正的 AI Host 示範 |
 | `workflow.py` | 關鍵字規則判斷 | 無 | Demo 3 以 MCP 查練習資料 |
-
-`mcp_probe.py --generic` 是**另一個對照實驗**：它用 `uvx` 啟動通用 SQLite MCP，連暫存的資料庫複本，可執行任意讀寫 SQL。它不使用本專案的 `mcp_server.py`，也不會修改 `C:\SQLite.db`。
 
 **MCP 的「Server」是協定角色，不是部署位置。** 本專案採 stdio；Host 在自己的電腦啟動子程序並與它傳訊息。長時間在背景等 HTTP 的服務仍是 `:8010` 與 `:8011`。若要改成遠端 MCP，才需要重新設計部署與傳輸方式。
 
