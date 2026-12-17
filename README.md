@@ -7,7 +7,7 @@
 | 文件 | 用途 |
 |---|---|
 | [程式架構說明](docs/DEMO_程式架構說明.md) | 先弄清楚誰啟動誰、8010／8011 的資料路徑，以及哪些環節真的用了模型 |
-| [操作手冊](docs/DEMO_操作手冊.md) | 課堂步驟、預期結果、講解要點與排錯 |
+| [操作手冊](docs/DEMO_操作手冊.md) | 六章課堂步驟：API → `api_client.py` → Agent Loop → MCP → Claude Desktop → 借書核准，附預期結果、講解要點與排錯 |
 | `output\pdf\` | 上面兩份和合併版的 PDF，只在本機，沒有放上 GitHub |
 | `slide\` | 三份課堂簡報，只在本機，沒有放上 GitHub |
 
