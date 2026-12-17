@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖書館櫃台系統（示範）</title>
+<style>
+:root{--ink:#040F26;--mut:#4A5568;--navy:#0C3680;--soft:#E7EDF7;--surf:#F4F6F9;--line:#D9DEE7;--green:#55A933;--gink:#2C7317}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 'Microsoft JhengHei',sans-serif;color:var(--ink);background:#fff}
+header{display:flex;align-items:center;gap:18px;padding:12px 28px;border-bottom:1px solid var(--line)}
+header img{height:32px}header h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:4px;padding:7px 16px;cursor:pointer}
+button.sec{background:#fff;color:var(--navy)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #C8D8F5;outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:16px 28px 0}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:22px;padding:16px 28px 28px}
+#who{font-size:24px;font-weight:700;padding:10px 18px;border-radius:4px;background:var(--surf);border-left:6px solid var(--line);margin:0 28px;margin-top:14px}
+#who small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
+#who.human{background:#fff;border:1px solid var(--navy);border-left:6px solid var(--navy)}#who.mcp{background:#fff;border:1px solid var(--green);border-left:6px solid var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.p{border:1px solid var(--line);border-radius:4px;padding:14px 16px;min-height:196px;transition:border-color .2s,background .2s}
+.p h2{font-size:17px;margin:0 0 8px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.p h2 span{font:700 12px Consolas,monospace;color:#fff;background:var(--gink);border-radius:2px;padding:2px 7px;visibility:hidden}
+.p.mcp{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}.p.mcp h2 span{visibility:visible}
+.p.now{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+.f{display:flex;gap:8px;align-items:center;margin-bottom:8px}.f label{flex:0 0 72px;color:var(--mut);font-size:14px}
+input{font:inherit;border:1px solid #8A94A6;border-radius:2px;padding:6px 9px;width:100%;min-width:0}
+.out{white-space:pre-line;font-size:15px;background:var(--surf);border-radius:2px;padding:7px 10px;min-height:38px}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.box h2{font-size:16px;margin:0 0 8px;color:var(--navy)}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:var(--mut)}td b{font-size:22px}
+#say{margin-bottom:8px}#ans{min-height:28px;font-weight:700}
+#log{list-style:none;margin:0;padding:0;font:13.5px/1.6 Consolas,'Microsoft JhengHei',monospace;max-height:200px;overflow:auto}#log li{border-bottom:1px solid var(--line);padding:3px 0;overflow-wrap:anywhere}
+#cur{position:fixed;z-index:9;left:0;top:0;width:30px;transition:transform .65s ease;pointer-events:none;display:none}
+#cur.down svg{transform:scale(.8)}
+@media(max-width:900px){main,.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><img src="/logo.png" alt="艾鍗學院"><h1>圖書館櫃台系統（示範）</h1></header>
+<div class="bar"><button id="bHuman">1　播放：人工操作</button><button id="bMcp">2　播放：改用 MCP</button><button id="bReset" class="sec">清空重來</button></div>
+<div id="who" role="status">還沒有人操作<small>任務：會員 1 想借《Python 程式設計：入門》</small></div>
+<main>
+<section class="grid" aria-label="櫃台系統">
+ <div class="p" id="p1"><h2>① 找書 <span>search_books</span></h2><div class="f"><label for="kw">書名或作者</label><input id="kw" autocomplete="off"></div><div class="f"><button id="b1" class="sec">查詢</button></div><div class="out" id="o1"></div></div>
+ <div class="p" id="p2"><h2>② 查會員 <span>get_member_loans</span></h2><div class="f"><label for="mid">會員編號</label><input id="mid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b2" class="sec">查詢</button></div><div class="out" id="o2"></div></div>
+ <div class="p" id="p3"><h2>③ 查庫存 <span>get_availability</span></h2><div class="f"><label for="bid">書號</label><input id="bid" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b3" class="sec">查詢</button></div><div class="out" id="o3"></div></div>
+ <div class="p" id="p4"><h2>④ 借書申請 <span>check_borrow</span></h2><div class="f"><label for="bm">會員編號</label><input id="bm" inputmode="numeric" autocomplete="off"></div><div class="f"><label for="bb">書號</label><input id="bb" inputmode="numeric" autocomplete="off"></div><div class="f"><button id="b4" class="sec">送出申請</button><button id="bOk" hidden>館員核准</button></div><div class="out" id="o4"></div></div>
+</section>
+<section class="side">
+ <div class="box"><h2>在表單上動了幾次手</h2><table><tr><th></th><th>人工</th><th>MCP</th></tr><tr><td>打字</td><td><b id="kH">–</b></td><td><b id="kM">–</b></td></tr><tr><td>按按鈕</td><td><b id="cH">–</b></td><td><b id="cM">–</b></td></tr></table></div>
+ <div class="box"><h2>讀者說的話</h2><input id="say" aria-label="讀者說的話" autocomplete="off" value="我想借《Python 程式設計：入門》"><button id="bSay" class="sec">送給 AI 助理</button><div id="ans" role="status"></div></div>
+ <div class="box"><h2>MCP 呼叫紀錄</h2><ul id="log"><li>還沒有呼叫</li></ul></div>
+</section></main>
+<div id="cur"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1 4 7-3 1.500-4-7-5 5z" fill="#040F26" stroke="#fff" stroke-width="1.500"/></svg></div>
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'輸入內容不正確');return d};
+let pending=null, busy=false, n={k:0,c:0}, seen=0;
+const ERR={'Book not found':'查無此書','Member not found':'查無此會員','Invalid arguments':'請輸入正確的編號'};
+// 每個 MCP 工具對應畫面上哪一格、怎麼顯示
+const VIEW={
+ search_books:{p:'p1',o:'o1',in:a=>{$('kw').value=a.keyword||'（全部書目）'},out:r=>r.books.length?r.books.slice(0,3).map(b=>`書號 ${b.book_id}　${b.title}　${b.author}`).join('\n')+(r.books.length>3?`\n…共 ${r.books.length} 本`:''):'找不到'},
+ get_member_loans:{p:'p2',o:'o2',in:a=>{$('mid').value=a.member_id},out:r=>`狀態：${r.status==='active'?'正常':'停權'}\n未還 ${r.loans.length} 本，罰款 ${r.total_fine} 元`},
+ get_availability:{p:'p3',o:'o3',in:a=>{$('bid').value=a.book_id},out:r=>`${r.title}\n可借 ${r.copies_available} 本，位置 ${r.location}`},
+ check_borrow:{p:'p4',o:'o4',in:a=>{$('bm').value=a.member_id;$('bb').value=a.book_id},out:r=>r.allowed?'符合借閱條件':'不能借：'+r.reasons.join('、')}};
+const show=(t,r)=>{$(VIEW[t].o).textContent=r.error?(ERR[r.error]||r.error):VIEW[t].out(r)};
+const who=(c,t,s)=>{$('who').className=c;$('who').textContent=t;const e=document.createElement('small');e.textContent=s;$('who').append(e)};
+const setPending=id=>{pending=id;$('bOk').hidden=!id};
+function clear(){document.querySelectorAll('.grid input').forEach(i=>i.value='');document.querySelectorAll('.out').forEach(o=>o.textContent='');document.querySelectorAll('.p').forEach(p=>p.classList.remove('mcp','now'));$('ans').textContent='';setPending(null)}
+const manual=async(t,a)=>{try{show(t,await post('/ui/call',{name:t,args:a}))}catch(e){$(VIEW[t].o).textContent=e.message}};
+$('b1').onclick=()=>manual('search_books',{keyword:$('kw').value.trim()});
+$('b2').onclick=()=>manual('get_member_loans',{member_id:+$('mid').value});
+$('b3').onclick=()=>manual('get_availability',{book_id:+$('bid').value});
+$('b4').onclick=async()=>{try{const r=await post('/ui/borrow',{member_id:+$('bm').value,book_id:+$('bb').value});show('check_borrow',r);setPending(r.request_id||null);if(pending)$('o4').textContent='已送出申請，等館員核准'}catch(e){$('o4').textContent=e.message}};
+$('bOk').onclick=async()=>{try{const r=await post('/approve/'+pending);$('o4').textContent=`已借出，到期日 ${r.due_date}`;setPending(null);$('bid').value=r.book_id;await manual('get_availability',{book_id:r.book_id})}catch(e){$('o4').textContent=e.message}};
+// --- 假裝有人在操作：游標移動、逐字輸入、按按鈕（按下去的查詢是真的）
+async function move(el){el.scrollIntoView({block:'nearest'});const b=el.getBoundingClientRect();$('cur').style.transform=`translate(${b.left+Math.min(b.width*.6,130)}px,${b.top+b.height*.5}px)`;await wait(750)}
+async function type(id,text){const e=$(id);document.querySelectorAll('.p').forEach(p=>p.classList.toggle('now',p.contains(e)));await move(e);e.focus({preventScroll:true});for(const ch of text){e.value+=ch;$('kH').textContent=++n.k;await wait(130)}await wait(250)}
+async function click(id){await move($(id));$('cur').classList.add('down');$('cH').textContent=++n.c;await wait(150);$('cur').classList.remove('down');await $(id).onclick();await wait(900)}
+async function run(f){if(busy)return;busy=true;['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=true);try{await f()}catch(e){who('','操作失敗',e.message)}finally{busy=false;$('cur').style.display='none';['bHuman','bMcp','bReset','bSay'].forEach(i=>$(i).disabled=false)}}
+$('bHuman').onclick=()=>run(async()=>{clear();await post('/reset');n={k:0,c:0};$('kH').textContent=$('cH').textContent=0;$('cur').style.display='block';
+ who('human','館員正在操作','示範播放：看書名、抄書號，一格一格填');
+ await type('kw','Python 程式設計：入門');await click('b1');const id=($('o1').textContent.match(/書號 (\d+)/)||[])[1];if(!id)throw Error('找不到書');
+ await type('mid','1');await click('b2');await type('bid',id);await click('b3');await type('bm','1');await type('bb',id);await click('b4');
+ document.querySelectorAll('.p').forEach(p=>p.classList.remove('now'));document.activeElement.blur();
+ who('human',`人工：打了 ${n.k} 個字，按了 ${n.c} 次`,'申請已送出，等館員核准')});
+// --- MCP：把真正發生的工具呼叫顯示到對應的格子
+async function replay(items){for(const x of items){const v=VIEW[x.tool];if(!v)continue;if($('log').dataset.on!=='1'){$('log').textContent='';$('log').dataset.on='1'}
+ v.in(x.args);show(x.tool,x.result);$(v.p).classList.add('mcp');const li=document.createElement('li');li.textContent=`${x.tool}(${JSON.stringify(x.args)})`;$('log').append(li);$('log').scrollTop=1e6;await wait(700)}}
+async function ask(){clear();$('log').textContent='';$('log').dataset.on='1';$('kM').textContent=$('cM').textContent=0;
+ who('mcp','沒有人碰表單','AI 助理收到一句話，正在透過 MCP 呼叫工具');
+ const d=await post('/webhook',{member_id:1,message:$('say').value});await replay(d.trace);$('ans').textContent=d.answer;
+ if(d.request_id){setPending(d.request_id);$('o4').textContent='已送出申請，等館員核准'}
+ who('mcp','表單上打字 0 次、按按鈕 0 次',`MCP 呼叫了 ${d.trace.length} 個工具。它沒有操作這個畫面，畫面只是把呼叫過程顯示出來`)}
+$('bMcp').onclick=()=>run(async()=>{await post('/reset');$('say').value='我想借《Python 程式設計：入門》';await ask()});
+$('bSay').onclick=()=>run(ask);
+$('say').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('bSay').click()};
+$('bReset').onclick=()=>run(async()=>{await post('/reset');clear();['kH','cH','kM','cM'].forEach(i=>$(i).textContent='–');$('log').innerHTML='<li>還沒有呼叫</li>';$('log').dataset.on='';who('','還沒有人操作','任務：會員 1 想借《Python 程式設計：入門》')});
+// --- 外部 AI（Claude Desktop 等）呼叫同一個 MCP Server 時，畫面自己動
+(async()=>{try{seen=(await(await fetch('/activity')).json()).next}catch{}
+ for(;;){await wait(700);if(busy)continue;try{const d=await(await fetch('/activity?after='+seen)).json();seen=d.next;if(d.items.length)await run(async()=>{clear();who('mcp','外部 AI 正在使用 MCP','沒有人碰這個畫面');await replay(d.items);who('mcp','外部 AI 透過 MCP 查完了',`呼叫了 ${d.items.length} 次工具，表單上沒有人打字`)})}catch{}}})();
+</script></body></html>

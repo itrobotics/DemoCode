@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 275" role="img" aria-label="比較五種示範中由誰選工具、是否使用模型，以及查哪一份資料" font-family="Microsoft JhengHei, sans-serif">
+<rect width="760" height="275" fill="#fff"/>
+<text x="10" y="21" font-size="15" font-weight="700" fill="#0C3680">同樣有工具呼叫，決策者卻不同</text>
+<g font-size="11.5" fill="#132941">
+<rect x="10" y="36" width="140" height="207" rx="6" fill="#F3F7FC" stroke="#C9D7E8"/>
+<rect x="160" y="36" width="140" height="207" rx="6" fill="#F3F7FC" stroke="#C9D7E8"/>
+<rect x="310" y="36" width="140" height="207" rx="6" fill="#F3F7FC" stroke="#C9D7E8"/>
+<rect x="460" y="36" width="140" height="207" rx="6" fill="#F3F7FC" stroke="#C9D7E8"/>
+<rect x="610" y="36" width="140" height="207" rx="6" fill="#F5FAF1" stroke="#C8DDBE"/>
+<text x="80" y="61" text-anchor="middle" font-size="12" font-weight="700">agent.py</text><text x="80" y="78" text-anchor="middle" font-size="10.5">預設 mock</text>
+<text x="230" y="61" text-anchor="middle" font-size="12" font-weight="700">agent.py</text><text x="230" y="78" text-anchor="middle" font-size="10.5">--live</text>
+<text x="380" y="61" text-anchor="middle" font-size="12" font-weight="700">mcp_probe.py</text><text x="380" y="78" text-anchor="middle" font-size="10.5">固定測試</text>
+<text x="530" y="61" text-anchor="middle" font-size="12" font-weight="700">Claude Desktop</text><text x="530" y="78" text-anchor="middle" font-size="10.5">連 library-lab</text>
+<text x="680" y="61" text-anchor="middle" font-size="12" font-weight="700">workflow.py</text><text x="680" y="78" text-anchor="middle" font-size="10.5">櫃台助理</text>
+</g>
+<g fill="#52647B" font-size="10.5" text-anchor="middle">
+<text x="80" y="111">決策：寫死兩次</text><text x="80" y="137">模型：沒有</text><text x="80" y="163">查詢：真實 HTTP</text><text x="80" y="189">資料：原始</text>
+<text x="230" y="111">決策：模型選工具</text><text x="230" y="137">模型：有</text><text x="230" y="163">查詢：真實 HTTP</text><text x="230" y="189">資料：原始</text>
+<text x="380" y="111">決策：固定腳本</text><text x="380" y="137">模型：沒有</text><text x="380" y="163">查詢：MCP → API</text><text x="380" y="189">資料：原始</text>
+<text x="530" y="111">決策：Claude 選工具</text><text x="530" y="137">模型：有</text><text x="530" y="163">查詢：MCP → API</text><text x="530" y="189">資料：原始</text>
+<text x="680" y="111">決策：關鍵字規則</text><text x="680" y="137">模型：沒有</text><text x="680" y="163">查詢：MCP → API</text><text x="680" y="189">資料：練習複本</text>
+</g>
+<g stroke="#C9D7E8" stroke-width="1"><path d="M20 91 H140"/><path d="M170 91 H290"/><path d="M320 91 H440"/><path d="M470 91 H590"/><path d="M620 91 H740"/></g>
+<rect x="21" y="202" width="118" height="26" rx="4" fill="#E7EDF7"/><text x="80" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C3680">模擬 Agent Loop</text>
+<rect x="171" y="202" width="118" height="26" rx="4" fill="#DDEEDF"/><text x="230" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#346D2B">真的模型</text>
+<rect x="321" y="202" width="118" height="26" rx="4" fill="#E7EDF7"/><text x="380" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C3680">腳本式 MCP Client</text>
+<rect x="471" y="202" width="118" height="26" rx="4" fill="#DDEEDF"/><text x="530" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#346D2B">真的模型</text>
+<rect x="621" y="202" width="118" height="26" rx="4" fill="#E7EDF7"/><text x="680" y="219" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C3680">模擬意圖判斷</text>
+<text x="10" y="263" font-size="10.5" fill="#52647B">網頁的游標與格子亮燈是額外的動畫，不影響上面五種查詢是否真的執行。</text>
+</svg>

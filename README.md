@@ -1,0 +1,66 @@
+# AI Agent 課程｜圖書館版 Demo
+
+三個 Demo 用同一份原始資料 `C:\SQLite.db`，分別示範 Agent Loop、MCP 工具和借書核准流程。**所有程式可在同一台 Windows 電腦執行；「伺服端」與「用戶端」是程式分工。**
+
+## 先看文件
+
+| 文件 | 用途 |
+|---|---|
+| [程式架構說明](docs/DEMO_程式架構說明.md) | 先弄清楚誰啟動誰、8010／8011 的資料路徑，以及哪些環節真的用了模型 |
+| [操作手冊](docs/DEMO_操作手冊.md) | 課堂步驟、預期結果、講解要點與排錯 |
+| `output\pdf\` | 上面兩份和合併版的 PDF，只在本機，沒有放上 GitHub |
+| `slide\` | 三份課堂簡報，只在本機，沒有放上 GitHub |
+
+`docs\圖\` 是 Markdown 與 PDF 共用的 SVG 圖。修改文件或圖後，執行 `py -3.12 docs\build_pdf.py`，在 `output\pdf\` 重新產生三份 PDF；需有 Python 的 `markdown`、`pypdf` 套件及 Microsoft Edge。
+請使用 `output\pdf\` 的修訂版；`docs\` 根目錄原有的同名 PDF 不再作為交付版本。
+
+## 程式角色速覽
+
+| 類型 | 程式 | 說明 |
+|---|---|---|
+| 常駐 HTTP 服務 | `api_server.py`（:8010）、`workflow.py`（:8011） | 由 `lab.py serve` 啟動；前者唯讀原始資料，後者操作練習複本 |
+| 本機 Agent／測試用戶端 | `agent.py`、`mcp_probe.py`、`demo_workflow.py` | 終端機啟動，執行完結束 |
+| MCP 工具子程序 | `mcp_server.py` | 由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動；不常駐監聽 HTTP |
+| 共用查詢 | `api_client.py`、`library.py` | API 呼叫、工具參數驗證與固定 SQL |
+| 模型轉接 | `llm.py` | 只有 `agent.py --live` 使用 |
+| 櫃台畫面 | `ui.html` | 由 :8011 提供；人工游標與 MCP 查詢重播是視覺示範 |
+
+**模型使用：** `agent.py` 預設 mock、`mcp_probe.py`、`workflow.py` 都沒有呼叫模型；只有 `agent.py --live` 和連接 `library-lab` 的 Claude Desktop 示範真正由模型選工具。
+
+## 快速執行
+
+開兩個 PowerShell 視窗，先在兩邊切到課程資料夾。
+
+```powershell
+cd "$env:USERPROFILE\Downloads\AI_agent_course"
+$env:PYTHONUTF8='1'
+```
+
+終端機 A，保持開啟：
+
+```powershell
+.\.venv\Scripts\python.exe library_demo\lab.py serve
+```
+
+看到 `READY` 後，在終端機 B 執行固定腳本：
+
+```powershell
+.\.venv\Scripts\python.exe library_demo\lab.py demo all
+```
+
+櫃台畫面：`http://127.0.0.1:8011/`；唯讀 API 文件：`http://127.0.0.1:8010/docs`；櫃台 API 文件：`http://127.0.0.1:8011/docs`。
+
+換電腦或虛擬環境損壞時，使用 Python 3.12 重建：
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## 資料與示範限制
+
+- 資料庫沒有放上 GitHub。從 GitHub 下載的人要自備有 `members`、`books`、`borrow_records` 三張表的 SQLite 檔，放在 `C:\SQLite.db`，或用環境變數 `LIBRARY_DB` 指定路徑。
+- `C:\SQLite.db` 只讀；`:8011` 啟動時複製到 `library_demo\data\library_lab.db`，核准借書只寫複本。
+- Demo 3 以關鍵字分流，`member_id` 由呼叫方提供，`/approve` 沒有館員身分驗證。這些是教學簡化，不能直接當正式系統的授權設計。
+- 罰款是資料庫快照的數字，算到 2025-08-18；書號 3、16 的館藏與未還筆數不一致。
+- 真模型操作需在專案 `.env` 填金鑰，會產生費用。格式見 `.env.example`，操作見手冊。不要分享 `.env`。

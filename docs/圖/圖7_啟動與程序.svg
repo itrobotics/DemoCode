@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 474" role="img" aria-label="終端機 A 啟動 8010 與 8011；外部用戶端各自連線；Demo 3 的 workflow 在同一程序中兼任 HTTP Server 與 MCP Client" font-family="Microsoft JhengHei, sans-serif">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#52647B"/></marker></defs>
+<rect width="760" height="474" fill="#fff"/>
+<rect x="5" y="5" width="750" height="128" rx="8" fill="#F3F7FC" stroke="#C9D7E8"/>
+<text x="20" y="28" font-size="15" font-weight="700" fill="#0C3680">第一步：終端機 A 啟動常駐服務</text>
+<rect x="20" y="53" width="180" height="54" rx="5" fill="#fff" stroke="#6F8EB8"/>
+<text x="110" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#132941">lab.py serve</text><text x="110" y="94" text-anchor="middle" font-size="10.5" fill="#52647B">你手動啟動；保持開啟</text>
+<rect x="277" y="53" width="180" height="54" rx="5" fill="#0C3680"/>
+<text x="367" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">api_server.py :8010</text><text x="367" y="94" text-anchor="middle" font-size="10.5" fill="#E9F1FC">原始 DB，唯讀</text>
+<rect x="555" y="53" width="180" height="54" rx="5" fill="#346D2B"/>
+<text x="645" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">workflow.py :8011</text><text x="645" y="94" text-anchor="middle" font-size="10.5" fill="#EAF4E6">練習複本，分流／核准</text>
+<path d="M200 80 H274" stroke="#52647B" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<path d="M200 80 H235 V119 H645 V110" stroke="#52647B" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<rect x="5" y="145" width="750" height="164" rx="8" fill="#FAFBFD" stroke="#D9DEE7"/>
+<text x="20" y="168" font-size="15" font-weight="700" fill="#0C3680">第二步：按需要執行外部用戶端</text>
+<text x="24" y="191" font-size="10.5" font-weight="700" fill="#52647B">誰發起查詢</text><text x="275" y="191" font-size="10.5" font-weight="700" fill="#52647B">本機連接或子程序</text><text x="560" y="191" font-size="10.5" font-weight="700" fill="#52647B">HTTP 目標</text>
+<g font-size="11.5" fill="#132941">
+<rect x="20" y="200" width="215" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="29" y="220">終端機 B：agent.py</text>
+<rect x="265" y="200" width="245" height="31" rx="4" fill="#E9F1FC" stroke="#AFC0D2"/><text x="274" y="220">api_client.py（同一程序）</text>
+<rect x="540" y="200" width="195" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="549" y="220">:8010 唯讀 API</text>
+<rect x="20" y="236" width="215" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="29" y="256">終端機 B：mcp_probe.py</text>
+<rect x="265" y="236" width="245" height="31" rx="4" fill="#E9F1FC" stroke="#AFC0D2"/><text x="274" y="256">mcp_server.py（probe 啟動）</text>
+<rect x="540" y="236" width="195" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="549" y="256">:8010 唯讀 API</text>
+<rect x="20" y="272" width="215" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="29" y="292">Claude Desktop</text>
+<rect x="265" y="272" width="245" height="31" rx="4" fill="#E9F1FC" stroke="#AFC0D2"/><text x="274" y="292">mcp_server.py（Claude 啟動）</text>
+<rect x="540" y="272" width="195" height="31" rx="4" fill="#fff" stroke="#AFC0D2"/><text x="549" y="292">:8010 唯讀 API</text>
+</g>
+<g stroke="#52647B" stroke-width="1.4" fill="none" marker-end="url(#a)">
+<path d="M235 215 H262"/><path d="M510 215 H537"/><path d="M235 251 H262"/><path d="M510 251 H537"/><path d="M235 287 H262"/><path d="M510 287 H537"/>
+</g>
+<rect x="5" y="321" width="750" height="148" rx="8" fill="#F5FAF1" stroke="#C8DDBE"/>
+<text x="20" y="345" font-size="14" font-weight="700" fill="#346D2B">Demo 3 內部：已啟動的 workflow.py 兼任 MCP Client</text>
+<rect x="20" y="361" width="113" height="51" rx="5" fill="#fff" stroke="#5B9A48"/>
+<text x="76" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#132941">瀏覽器／測試</text><text x="76" y="399" text-anchor="middle" font-size="10.5" fill="#52647B">POST /webhook</text>
+<rect x="156" y="361" width="145" height="51" rx="5" fill="#EAF4E6" stroke="#5B9A48"/>
+<text x="228" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#346D2B">workflow.py :8011</text><text x="228" y="399" text-anchor="middle" font-size="10.5" fill="#52647B">規則分流＋MCP Client</text>
+<rect x="324" y="361" width="140" height="51" rx="5" fill="#EAF4E6" stroke="#5B9A48"/>
+<text x="394" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#346D2B">mcp_server.py</text><text x="394" y="399" text-anchor="middle" font-size="10.5" fill="#52647B">workflow 啟動的子程序</text>
+<rect x="487" y="361" width="137" height="51" rx="5" fill="#EAF4E6" stroke="#5B9A48"/>
+<text x="555" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#346D2B">:8011 查詢路由</text><text x="555" y="399" text-anchor="middle" font-size="10.5" fill="#52647B">同一個 HTTP 服務</text>
+<rect x="647" y="361" width="93" height="51" rx="5" fill="#fff" stroke="#5B9A48"/>
+<text x="693" y="382" text-anchor="middle" font-size="11" font-weight="700" fill="#132941">library.py</text><text x="693" y="399" text-anchor="middle" font-size="10" fill="#52647B">練習複本</text>
+<g stroke="#52647B" stroke-width="1.4" fill="none" marker-end="url(#a)">
+<path d="M133 386 H153"/><path d="M301 386 H321"/><path d="M464 386 H484"/><path d="M624 386 H644"/>
+</g>
+<text x="310" y="428" text-anchor="middle" font-size="10.5" fill="#52647B">MCP / stdin、stdout 管線</text>
+<text x="474" y="428" text-anchor="middle" font-size="10.5" fill="#52647B">HTTP 回呼</text>
+<text x="20" y="452" font-size="10.5" fill="#346D2B">這一圈用來示範 MCP；關鍵字規則與工具呼叫都沒有使用模型。</text>
+</svg>

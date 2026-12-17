@@ -1,0 +1,110 @@
+"""唯一的出口：所有對 SQLite 的讀取都在這裡。API 和 MCP 都只呼叫 dispatch()。
+
+資料庫一律以唯讀開啟，SQL 寫死、參數用 ? 帶入，模型碰不到 SQL。
+"""
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+DB = os.getenv("LIBRARY_DB") or r"C:\SQLite.db"
+# 資料庫是 2025-08-18 產生的快照，罰款金額也算到那一天為止
+FINES_AS_OF = "2025-08-18"
+
+
+def query(sql, params=()):
+    uri = Path(DB).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as con:
+        con.row_factory = sqlite3.Row
+        return [dict(r) for r in con.execute(sql, params)]
+
+
+class SearchArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    keyword: str = Field(max_length=80)
+
+
+class BookArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    book_id: int = Field(gt=0)
+
+
+class MemberArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    member_id: int = Field(gt=0)
+
+
+class CheckArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    member_id: int = Field(gt=0)
+    book_id: int = Field(gt=0)
+
+
+def search_books(keyword):
+    # instr 是單純的文字比對，使用者輸入 % 或 _ 也不會變成萬用字元
+    return {"books": query(
+        "SELECT book_id, title, author FROM books "
+        "WHERE instr(lower(title), lower(?)) > 0 OR instr(lower(author), lower(?)) > 0 "
+        "ORDER BY book_id", (keyword, keyword))}
+
+
+def get_availability(book_id):
+    rows = query("SELECT book_id, title, copies_total, copies_available, location "
+                 "FROM books WHERE book_id = ?", (book_id,))
+    return rows[0] if rows else {"error": "Book not found"}
+
+
+def get_member_loans(member_id):
+    # 只回借閱資料，不回姓名、Email、電話、地址
+    member = query("SELECT member_id, status, tier FROM members WHERE member_id = ?", (member_id,))
+    if not member:
+        return {"error": "Member not found"}
+    loans = query(
+        "SELECT r.borrow_id, b.book_id, b.title, r.due_date, r.status, r.fine_amount "
+        "FROM borrow_records r JOIN books b USING (book_id) "
+        "WHERE r.member_id = ? AND r.return_date IS NULL ORDER BY r.due_date", (member_id,))
+    return {**member[0], "loans": loans, "total_fine": sum(x["fine_amount"] for x in loans),
+            "fines_as_of": FINES_AS_OF}
+
+
+def check_borrow(member_id, book_id):
+    """只判斷能不能借，不寫入任何資料。"""
+    member = get_member_loans(member_id)
+    book = get_availability(book_id)
+    for x in (member, book):
+        if "error" in x:
+            return x
+    reasons = []
+    if member["status"] != "active":
+        reasons.append("會員目前停權")
+    overdue = [x for x in member["loans"] if x["status"] == "overdue"]
+    if overdue:
+        reasons.append(f"有 {len(overdue)} 本逾期未還")
+    if any(x["book_id"] == book_id for x in member["loans"]):
+        reasons.append("這本書已經在借")
+    if book["copies_available"] < 1:
+        reasons.append("目前沒有可借的館藏")
+    return {"allowed": not reasons, "reasons": reasons, "book_id": book_id, "title": book["title"]}
+
+
+# 工具清單：名稱 → (說明, 參數格式, 函式)。不在這裡的一律拒絕
+SPECS = {
+    "search_books": ("依書名或作者關鍵字找書，回傳書號。不含可借本數。", SearchArgs, search_books),
+    "get_availability": ("依書號查可借本數與館藏位置。", BookArgs, get_availability),
+    "get_member_loans": ("依會員編號查未還的書、到期日與罰款。", MemberArgs, get_member_loans),
+    "check_borrow": ("檢查會員能不能借某本書，只檢查不寫入。", CheckArgs, check_borrow),
+}
+
+
+def dispatch(name, args):
+    if name not in SPECS:
+        return {"error": "Unknown tool"}
+    _, schema, func = SPECS[name]
+    try:
+        return func(**schema.model_validate(args).model_dump())
+    except ValidationError:
+        return {"error": "Invalid arguments"}
+    except sqlite3.Error as e:
+        return {"error": f"Database error: {type(e).__name__}"}

@@ -1,0 +1,209 @@
+"""Demo 3：圖書館櫃台助理（:8011）。讀取走 MCP；借書要館員核准才寫入，而且只寫練習用複本。"""
+import json
+import re
+import sqlite3
+import uuid
+from contextlib import asynccontextmanager, closing
+from datetime import date, timedelta
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+import api_server
+import library
+from library import DB
+from mcp_probe import call, session_scope
+
+ROOT = Path(__file__).parent
+LAB_DB = ROOT / "data" / "library_lab.db"
+LAB_API = "http://127.0.0.1:8011"  # 下面掛的查詢 API，讀的是練習用複本
+ACTIVITY = ROOT / "data" / "activity.jsonl"
+LOAN_DAYS = 14  # 原始資料的借期都是 14 天
+PENDING = {}
+
+RISK = ("減免", "免罰", "申訴", "遺失", "弄丟", "賠償", "復權", "刪除", "修改")
+BORROW = ("要借", "想借", "幫我借")
+MINE = ("我借", "我的借閱", "逾期", "罰款", "到期")
+STOCK = ("幾本", "可以借", "在哪", "哪裡", "有沒有", "還有")
+
+
+def copy_db(target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(Path(DB).resolve().as_uri() + "?mode=ro", uri=True)) as src, \
+            closing(sqlite3.connect(target)) as dst:
+        src.backup(dst)
+
+
+@asynccontextmanager
+async def lifespan(_):
+    copy_db(LAB_DB)  # 每次啟動都從 C:\SQLite.db 重新複製
+    library.DB = str(LAB_DB)  # 這支服務裡的查詢一律讀複本
+    ACTIVITY.unlink(missing_ok=True)
+    yield
+
+
+app = FastAPI(title="Library Desk Workflow", lifespan=lifespan)
+app.include_router(api_server.router)
+
+
+class Event(BaseModel):
+    # member_id 代表「通路已經登入驗證過的人」，不是從訊息文字猜的
+    member_id: int = Field(gt=0)
+    message: str = Field(min_length=1, max_length=1000)
+
+
+def match_books(message, books):
+    """依序用書號、完整書名、主題（冒號前）比對。"""
+    m = re.search(r"(?:書號|編號)\s*(\d+)", message)
+    if m:
+        return [b for b in books if b["book_id"] == int(m.group(1))]
+    text = message.lower()
+    full = [b for b in books if b["title"].lower() in text]
+    return full or [b for b in books if b["title"].split("：")[0].split()[0].lower() in text]
+
+
+def add_pending(member_id, book_id):
+    rid = uuid.uuid4().hex[:8]
+    PENDING[rid] = {"member_id": member_id, "book_id": book_id}
+    return rid
+
+
+# ---- 櫃台示範畫面（ui.html）用的接口 ----
+class ManualCall(BaseModel):
+    name: str
+    args: dict
+
+
+@app.get("/", include_in_schema=False)
+def ui():
+    return FileResponse(ROOT / "ui.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/logo.png", include_in_schema=False)
+def logo():
+    return FileResponse(ROOT / "logo.png")
+
+
+@app.post("/ui/call", include_in_schema=False)
+def ui_call(c: ManualCall):
+    """人工在畫面上按查詢：不經過 MCP，直接查。"""
+    return library.dispatch(c.name, c.args)
+
+
+@app.post("/ui/borrow", include_in_schema=False)
+def ui_borrow(args: dict):
+    check = library.dispatch("check_borrow", args)
+    if check.get("allowed"):
+        check["request_id"] = add_pending(args["member_id"], args["book_id"])
+    return check
+
+
+@app.get("/activity", include_in_schema=False)
+def activity(after: int = 0):
+    """外部 AI（例如 Claude Desktop）透過 MCP 呼叫了什麼。"""
+    lines = ACTIVITY.read_text(encoding="utf-8").splitlines() if ACTIVITY.exists() else []
+    return {"next": len(lines), "items": [json.loads(x) for x in lines[after:]]}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "library-lab-workflow"}
+
+
+@app.post("/webhook")
+async def webhook(event: Event):
+    q, me, trace = event.message, event.member_id, []
+
+    def reply(route, answer, **extra):
+        return {"route": route, "answer": answer, **extra, "trace": trace}
+
+    if any(x in q for x in RISK):
+        return reply("human_review", "已轉館員處理。", reason="牽涉金額、權益或資料異動")
+    other = re.search(r"會員\s*(\d+)", q)
+    if other and int(other.group(1)) != me:
+        return reply("refused", "只能查詢自己的借閱資料。", reason="AuthZ：不是本人")
+
+    async with session_scope(api=LAB_API) as s:
+        async def tool(name, args):
+            result = await call(s, name, args)
+            trace.append({"tool": name, "args": args, "result": result})
+            return result
+
+        mine = await tool("get_member_loans", {"member_id": me})
+        if "error" in mine:
+            return reply("refused", "查無此會員。", reason=mine["error"])
+
+        wants_borrow = any(x in q for x in BORROW)
+        if not wants_borrow and any(x in q for x in MINE):
+            if not mine["loans"]:
+                return reply("auto_answer", "你目前沒有未還的書。")
+            items = "；".join(f"《{x['title']}》{x['due_date']} 到期、罰款 {x['fine_amount']:.0f} 元" for x in mine["loans"])
+            return reply("auto_answer", f"未還 {len(mine['loans'])} 本：{items}。"
+                         f"罰款合計 {mine['total_fine']:.0f} 元（算到 {mine['fines_as_of']}）。")
+
+        if not wants_borrow and not any(x in q for x in STOCK):
+            return reply("human_review", "已轉館員處理。", reason="沒有核准的自動路徑")
+
+        title = re.search(r"《(.+?)》", q)  # 有書名號就用書名找，沒有才取全部書目來比對
+        books = (await tool("search_books", {"keyword": title.group(1) if title else ""}))["books"]
+        if not title:
+            books = match_books(q, books)
+        if not books:
+            return reply("need_info", "找不到這本書，請提供書名或書號。")
+
+        if wants_borrow:
+            if len(books) > 1:
+                options = "、".join(f"書號 {b['book_id']}《{b['title']}》{b['author']}" for b in books)
+                return reply("need_info", f"找到 {len(books)} 本，請告訴我書號：{options}")
+            check = await tool("check_borrow", {"member_id": me, "book_id": books[0]["book_id"]})
+            if not check["allowed"]:
+                return reply("refused", f"《{check['title']}》目前不能借：{'、'.join(check['reasons'])}。")
+            rid = add_pending(me, check["book_id"])
+            return reply("pending_approval", f"《{check['title']}》符合借閱條件，等館員核准。", request_id=rid)
+
+        rows = [await tool("get_availability", {"book_id": b["book_id"]}) for b in books]
+        return reply("auto_answer", "；".join(
+            f"書號 {r['book_id']}《{r['title']}》可借 {r['copies_available']} 本，位置 {r['location']}" for r in rows))
+
+
+@app.get("/pending")
+def pending():
+    return PENDING
+
+
+@app.post("/approve/{request_id}")
+def approve(request_id: str):
+    """館員按下核准才執行。AI 和 MCP 都沒有這個工具。"""
+    req = PENDING.pop(request_id, None)
+    if req is None:
+        raise HTTPException(404, "沒有這筆待核准申請，或已經處理過")
+    today = date.today()
+    with closing(sqlite3.connect(LAB_DB, isolation_level=None)) as con:
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            # 申請到核准之間情況可能變了，所以在同一個交易裡重新檢查
+            ok = con.execute(
+                "SELECT 1 FROM members m WHERE m.member_id = :member_id AND m.status = 'active' "
+                "AND NOT EXISTS (SELECT 1 FROM borrow_records r WHERE r.member_id = m.member_id "
+                "AND r.return_date IS NULL AND (r.status = 'overdue' OR r.book_id = :book_id))", req).fetchone()
+            took = ok and con.execute("UPDATE books SET copies_available = copies_available - 1 "
+                                      "WHERE book_id = :book_id AND copies_available > 0", req).rowcount
+            if not took:
+                raise HTTPException(409, "條件已改變，不能借出")
+            cur = con.execute("INSERT INTO borrow_records (member_id, book_id, borrow_date, due_date, status) "
+                              "VALUES (?, ?, ?, ?, 'borrowed')", (req["member_id"], req["book_id"], today.isoformat(),
+                                                                  (today + timedelta(days=LOAN_DAYS)).isoformat()))
+            con.execute("COMMIT")
+        except BaseException:
+            con.execute("ROLLBACK")
+            raise
+    return {"borrow_id": cur.lastrowid, **req, "due_date": (today + timedelta(days=LOAN_DAYS)).isoformat()}
+
+
+@app.post("/reset")
+def reset():
+    PENDING.clear()
+    copy_db(LAB_DB)
+    return {"status": "練習資料庫已還原"}
