@@ -1,12 +1,12 @@
 # AI Agent 課程｜圖書館版 Demo
 
-三個 Demo 用同一份原始資料 `C:\SQLite.db`，分別示範 Agent Loop、MCP 工具和借書核准流程。**所有程式可在同一台 Windows 電腦執行；「伺服端」與「用戶端」是程式分工。**
+三個 Demo 用同一份資料庫 `C:\Users\Public\library\SQLite.db`，分別示範 Agent Loop、MCP 工具和借書核准流程。**所有程式可在同一台 Windows 電腦執行；「伺服端」與「用戶端」是程式分工。**
 
 ## 先看文件
 
 | 文件 | 用途 |
 |---|---|
-| [程式架構說明](docs/DEMO_程式架構說明.md) | 先弄清楚誰啟動誰、8010／8011 的資料路徑，以及哪些環節真的用了模型 |
+| [程式架構說明](docs/DEMO_程式架構說明.md) | 先弄清楚誰啟動誰、8010 的資料路徑，以及哪些環節真的用了模型 |
 | [操作手冊](docs/DEMO_操作手冊.md) | 六章課堂步驟：API → `api_client.py` → Agent Loop → MCP → Claude Desktop → 借書核准，附預期結果、講解要點與排錯 |
 | `output\pdf\` | 上面兩份和合併版的 PDF，只在本機，沒有放上 GitHub |
 | `slide\` | 三份課堂簡報，只在本機，沒有放上 GitHub |
@@ -18,12 +18,12 @@
 
 | 類型 | 程式 | 說明 |
 |---|---|---|
-| 常駐 HTTP 服務 | `api_server.py`（:8010）、`workflow.py`（:8011） | 由 `lab.py serve` 啟動；前者唯讀原始資料，後者操作練習複本 |
+| 常駐 HTTP 服務 | `api_server.py`（:8010），`workflow.py` 掛在同一個服務上 | 由 `lab.py serve` 啟動；查詢唯讀，只有館員核准借書會寫入 |
 | 本機 Agent／測試用戶端 | `agent.py`、`mcp_probe.py`、`demo_workflow.py` | 終端機啟動，執行完結束 |
 | MCP 工具子程序 | `mcp_server.py` | 由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動；不常駐監聽 HTTP |
 | 共用查詢 | `api_client.py`、`library.py` | API 呼叫、工具參數驗證與固定 SQL |
 | 模型轉接 | `llm.py` | 只有 `agent.py --live` 使用 |
-| 櫃台畫面 | `ui.html` | 由 :8011 提供；人工游標與 MCP 查詢重播是視覺示範 |
+| 櫃台畫面 | `ui.html` | 由 :8010 提供；人工游標與 MCP 查詢重播是視覺示範 |
 
 **模型使用：** `agent.py` 預設 mock、`mcp_probe.py`、`workflow.py` 都沒有呼叫模型；只有 `agent.py --live` 和連接 `library-lab` 的 Claude Desktop 示範真正由模型選工具。
 
@@ -48,7 +48,7 @@ $env:PYTHONUTF8='1'
 .\.venv\Scripts\python.exe library_demo\lab.py demo all
 ```
 
-櫃台畫面：`http://127.0.0.1:8011/`；唯讀 API 文件：`http://127.0.0.1:8010/docs`；櫃台 API 文件：`http://127.0.0.1:8011/docs`。
+櫃台畫面：`http://127.0.0.1:8010/`；API 文件：`http://127.0.0.1:8010/docs`。
 
 換電腦或虛擬環境損壞時，使用 Python 3.12 重建：
 
@@ -59,8 +59,9 @@ py -3.12 -m venv .venv
 
 ## 資料與示範限制
 
-- 專案附了一份 `SQLite.db`，會員姓名、Email、電話、地址都是虛構的。程式先讀 `C:\SQLite.db`，沒有這個檔案才讀專案附的那份；也可以用環境變數 `LIBRARY_DB` 指定別的路徑。
-- `C:\SQLite.db` 只讀；`:8011` 啟動時複製到 `library_demo\data\library_lab.db`，核准借書只寫複本。
+- 專案附了一份 `SQLite.db`，會員姓名、Email、電話、地址都是虛構的。程式讀 `C:\Users\Public\library\SQLite.db`；第一次執行還沒有這個檔時，會從專案附的那份複製過去。也可以用環境變數 `LIBRARY_DB` 指定別的路徑。
+- 不放 `C:\SQLite.db`：`C:\` 根目錄一般權限只能讀，SQLite 寫入時又要在同一個資料夾建暫存檔，核准借書會失敗。學員的 SQLite MCP 也請指向 Public 這份，兩邊才看得到同一筆資料。
+- 館員核准借書會直接寫進這份資料庫，之後的查詢馬上讀得到。`POST /reset`（櫃台畫面的「清空重來」）只撤銷這個服務核准過、還沒還的借書。
 - Demo 3 以關鍵字分流，`member_id` 由呼叫方提供，`/approve` 沒有館員身分驗證。這些是教學簡化，不能直接當正式系統的授權設計。
 - 罰款是資料庫快照的數字，算到 2025-08-18；書號 3、16 的館藏與未還筆數不一致。
 - 真模型操作需在專案 `.env` 填金鑰，會產生費用。格式見 `.env.example`，操作見手冊。不要分享 `.env`。

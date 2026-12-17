@@ -1,17 +1,23 @@
 """唯一的出口：所有對 SQLite 的讀取都在這裡。API 和 MCP 都只呼叫 dispatch()。
 
-資料庫一律以唯讀開啟，SQL 寫死、參數用 ? 帶入，模型碰不到 SQL。
+查詢一律以唯讀開啟，SQL 寫死、參數用 ? 帶入，模型碰不到 SQL。唯一的寫入在 workflow.py 的 /approve。
 """
 import os
+import shutil
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-# 順序：環境變數 LIBRARY_DB → C:\SQLite.db → 專案附的 SQLite.db
-DB = os.getenv("LIBRARY_DB") or (
-    r"C:\SQLite.db" if Path(r"C:\SQLite.db").exists() else str(Path(__file__).resolve().parent.parent / "SQLite.db"))
+# 順序：環境變數 LIBRARY_DB → C:\Users\Public\library\SQLite.db。
+# C:\ 根目錄一般權限寫不進去，Demo 3 核准借書要寫入，所以放在 Public。
+# 第一次執行還沒有這個檔時，從專案附的 SQLite.db 複製一份過去。
+DEFAULT_DB = Path(r"C:\Users\Public\library\SQLite.db")
+DB = os.getenv("LIBRARY_DB") or str(DEFAULT_DB)
+if not os.getenv("LIBRARY_DB") and not DEFAULT_DB.exists():
+    DEFAULT_DB.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(Path(__file__).resolve().parent.parent / "SQLite.db", DEFAULT_DB)
 # 資料庫是 2025-08-18 產生的快照，罰款金額也算到那一天為止
 FINES_AS_OF = "2025-08-18"
 

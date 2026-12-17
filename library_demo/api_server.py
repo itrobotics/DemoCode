@@ -1,9 +1,9 @@
-"""圖書館的唯讀 REST API（:8010）。沒有 AI。Demo 1、2 都透過它查資料。"""
+"""圖書館服務（:8010）。查詢 API 沒有 AI，Demo 1、2 透過它查資料；Demo 3 的櫃台流程也掛在這裡。"""
 from fastapi import APIRouter, FastAPI, HTTPException
 
 from library import dispatch
 
-router = APIRouter()  # 8011 的 workflow.py 也掛同一組查詢，讀的是練習用複本
+router = APIRouter()
 
 
 def run(name, args):
@@ -37,6 +37,10 @@ def borrow_check(member_id: int, book_id: int):
 
 app = FastAPI(title="Library Lab API")
 app.include_router(router)
+
+import workflow  # noqa: E402  Demo 3：/webhook、/approve、/reset、櫃台畫面
+
+app.include_router(workflow.router)
 
 
 @app.get("/health")

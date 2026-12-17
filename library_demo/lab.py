@@ -1,4 +1,4 @@
-"""serve：開 8010、8011；demo：依序執行三個 Demo。"""
+"""serve：開 8010；demo：依序執行三個 Demo。"""
 import argparse
 import os
 import subprocess
@@ -10,7 +10,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parent
 ENV = {**os.environ, "PYTHONUTF8": "1"}
-SERVICES = [(8010, "api_server:app", "library-lab-api"), (8011, "workflow:app", "library-lab-workflow")]
+SERVICES = [(8010, "api_server:app", "library-lab-api")]
 
 
 def ready(port, marker):
@@ -38,7 +38,7 @@ def serve():
                 time.sleep(.2)
             else:
                 raise SystemExit(f"{marker} 等太久沒有回應")
-        print("READY: http://127.0.0.1:8011/ (API: :8010/docs, :8011/docs)", flush=True)
+        print("READY: http://127.0.0.1:8010/ (API: :8010/docs)", flush=True)
         while procs and all(p.poll() is None for p in procs):
             time.sleep(.5)
     except KeyboardInterrupt:
@@ -49,8 +49,7 @@ def serve():
 
 
 def demo(which):
-    need = {"1": [0], "2": [0], "3": [1], "all": [0, 1]}[which]
-    if not all(ready(SERVICES[i][0], SERVICES[i][2]) for i in need):
+    if not ready(*SERVICES[0][::2]):
         raise SystemExit("請先在另一個終端機執行 lab.py serve")
     for i, f in (("1", "agent.py"), ("2", "mcp_probe.py"), ("3", "demo_workflow.py")):
         if which in (i, "all"):
