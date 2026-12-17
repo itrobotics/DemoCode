@@ -22,10 +22,10 @@
 | 本機 Agent／測試用戶端 | `agent.py`、`mcp_probe.py`、`demo_workflow.py` | 終端機啟動，執行完結束 |
 | MCP 工具子程序 | `mcp_server.py` | 由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動；不常駐監聽 HTTP |
 | 共用查詢 | `api_client.py`、`library.py` | API 呼叫、工具參數驗證與固定 SQL |
-| 模型轉接 | `llm.py` | 只有 `agent.py --live` 使用 |
+| 模型轉接 | `llm.py` | `agent.py --live` 使用；Demo 3 勾選「用模型解析」時，`intent.py` 也用它 |
 | 櫃台畫面 | `ui.html` | 由 :8010 提供；人工游標與 MCP 查詢重播是視覺示範 |
 
-**模型使用：** `agent.py` 預設 mock、`mcp_probe.py`、`workflow.py` 都沒有呼叫模型；只有 `agent.py --live` 和連接 `library-lab` 的 Claude Desktop 示範真正由模型選工具。
+**模型使用：** `agent.py` 預設 mock、`mcp_probe.py` 沒有呼叫模型；`workflow.py` 預設用關鍵字規則，櫃台畫面勾選「用模型解析」才呼叫模型（會產生費用）。`agent.py --live` 和連接 `library-lab` 的 Claude Desktop 由模型選工具。
 
 ## 快速執行
 

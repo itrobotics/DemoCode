@@ -271,7 +271,7 @@ claude mcp add library-lab --scope user -- "C:\Users\joseph\Downloads\AI_agent_c
 | `agent.py --live` | 真正的模型 | 有，會產生費用 | 有，打 `:8010` |
 | `mcp_probe.py` | 固定測試腳本 | 無 | 有，經 MCP 打 `:8010` |
 | Claude Desktop | Claude | 有 | 有，經 MCP 打 `:8010` |
-| `workflow.py`（第 6 章） | 關鍵字規則 | **無** | 有，經 MCP 打 `:8010` |
+| `workflow.py`（第 6 章） | 預設關鍵字規則；勾選後由模型解析句子 | 預設**無**；勾選才有，會產生費用 | 有，經 MCP 打 `:8010` |
 
 ## 6. 放進業務流程：規則分流與借書核准
 
@@ -305,7 +305,7 @@ claude mcp add library-lab --scope user -- "C:\Users\joseph\Downloads\AI_agent_c
 | 會員 1：「我想借《微服務：攻略》」 | `need_info` | 同名書先反問書號 |
 | 會員 6：「罰款可以減免嗎？」 | `human_review` | 牽涉金額，交館員 |
 
-**講：** 會員是誰，看的是刷卡（`member_id`），不是訊息裡說的號碼；兩者不同就停下來問。`workflow.py` 用關鍵字判斷意圖，沒有呼叫模型。它掛在 `:8010` 的 HTTP 服務上；處理 `/webhook` 時也當 MCP Client，啟動 `mcp_server.py`，由子程序以 HTTP **連回同一個 `:8010`** 的查詢路由。這一圈是為課堂展示 MCP；若只需實作查詢，`workflow.py` 可直接呼叫 `library.dispatch()`。這一章的重點是流程與寫入邊界。
+**講：** 會員是誰，看的是刷卡（`member_id`），不是訊息裡說的號碼；兩者不同就停下來問。`demo_workflow.py` 用的是關鍵字規則，沒有呼叫模型。它掛在 `:8010` 的 HTTP 服務上；處理 `/webhook` 時也當 MCP Client，啟動 `mcp_server.py`，由子程序以 HTTP **連回同一個 `:8010`** 的查詢路由。這一圈是為課堂展示 MCP；若只需實作查詢，`workflow.py` 可直接呼叫 `library.dispatch()`。這一章的重點是流程與寫入邊界。
 
 ### 6-3 現場申請、核准、重查
 
@@ -339,9 +339,17 @@ claude mcp add library-lab --scope user -- "C:\Users\joseph\Downloads\AI_agent_c
 
 `ui.html` 是 HTML、CSS、JavaScript；`workflow.py` 是 FastAPI。人工模式逐字填值並呼叫 `/ui/call`；MCP 模式先收到 `/webhook` 的完整 `trace`，再以約 0.7 秒的間隔逐格顯示。外部 Claude 呼叫 MCP 時，`mcp_server.py` 會把活動寫到 `library_demo\data\activity.jsonl`，網頁輪詢 `/activity` 後顯示；想示範這一段，先開著櫃台頁面，再到 Claude 問一次。網頁上的亮燈不表示查詢那一刻才發生。
 
-### 6-5 讓學員試規則的邊界
+### 6-5 規則和模型，誰來讀懂這句話
 
-改用自己的說法，例如「這個月有什麼新書？」。如果沒有關鍵字規則，結果是 `human_review`。**講：** 換模型判斷意圖可以理解更多說法，但後端的參數檢查、資料授權與核准流程仍需保留。
+改用自己的說法，例如「5 號會員想借那本資料結構的解析」。不勾「用模型解析」時，關鍵字規則抓不到自稱的號碼；勾選後，`intent.py` 把這句話交給 `llm.py` 的模型（`.env` 設定的那一家），模型只能呼叫一個工具 `report_intent`，回報意圖、自稱幾號、書名或書號。畫面上的「解析：」那一行會顯示是規則還是哪個模型解析的、拆出了什麼。
+
+| | 規則（預設） | 模型（勾選） |
+|---|---|---|
+| 換個說法 | 容易失效 | 多半讀得懂 |
+| 費用、速度 | 免費、立即 | 每句呼叫一次模型，要等幾秒，會產生費用 |
+| 出錯時 | 歸到「其他」，交館員 | 格式不對就擋下，交館員 |
+
+**講：** 模型只負責「讀懂這句話」。核對刷卡身分、透過 MCP 查資料、判斷能不能借、館員核准，仍是 `workflow.py` 的程式在做，模型說什麼都跳不過。2026-12-17 實測 Claude `claude-opus-5-5` 三句話都拆對；但模型照原文抄書名（「資料結構的解析」），所以搜尋整段找不到時，程式會拆成「資料結構」「解析」分別查，再取都符合的書。
 
 ### 給學員的延伸作業
 

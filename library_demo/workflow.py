@@ -2,6 +2,7 @@ r"""Demo 3：圖書館櫃台助理，掛在 api_server.py 的 :8010 上。
 
 讀取走 MCP；借書要館員核准才寫入資料庫，寫入後的查詢馬上讀得到。
 """
+import asyncio
 import json
 import re
 import sqlite3
@@ -15,6 +16,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 import library
+from intent import LLMError, parse_llm, parse_rules
 from mcp_probe import call, session_scope
 
 ROOT = Path(__file__).parent
@@ -23,12 +25,6 @@ DEMO_LOANS = ROOT / "data" / "demo_loans.json"  # 這支服務核准過的借閱
 LOAN_DAYS = 14  # 原始資料的借期都是 14 天
 PENDING = {}
 
-RISK = ("減免", "免罰", "申訴", "遺失", "弄丟", "賠償", "復權", "刪除", "修改")
-BORROW = ("要借", "想借", "幫我借")
-MINE = ("我借", "我的借閱", "逾期", "罰款", "到期")
-STOCK = ("幾本", "可以借", "在哪", "哪裡", "有沒有", "還有")
-SELF = re.compile(r"我是\s*(?:會員)?\s*(\d+)\s*號?")  # 讀者自稱的會員編號
-WANT = re.compile(r"(?:借|找|查)\s*([^，,。？?！!\s]{2,})")  # 「我要借資料結構：解析」→ 資料結構：解析
 
 
 def demo_loans():
@@ -44,6 +40,10 @@ class Event(BaseModel):
     # member_id 代表「通路已經登入驗證過的人」，不是從訊息文字猜的
     member_id: int = Field(gt=0)
     message: str = Field(min_length=1, max_length=1000)
+    use_llm: bool = False  # True：交給 llm.py 的模型解析這句話（會產生費用）；False：關鍵字規則
+
+
+TITLE = re.compile(r"《(.+?)》")
 
 
 def match_books(message, books):
@@ -108,22 +108,35 @@ def activity(after: int = 0):
 @router.post("/webhook")
 async def webhook(event: Event):
     q, me, trace, picked = event.message, event.member_id, [], []
+    parsed, parser = None, "規則"
 
     def reply(route, answer, **extra):
         # 館員看的明細：會員完整資料、未還借閱、這次查到的書（不經過 MCP，AI 拿不到）
         books = set(picked) | {x["result"]["book_id"] for x in trace if "book_id" in x["result"]}
         detail = {"member": library.member_profile(me), "books": library.book_details(sorted(books))}
-        return {"route": route, "answer": answer, **extra, "detail": detail, "trace": trace}
+        return {"route": route, "answer": answer, **extra, "parsed_by": parser,
+                "intent": parsed.model_dump() if parsed else None, "detail": detail, "trace": trace}
 
-    claim = SELF.search(q)
-    if claim and int(claim.group(1)) != me:
-        return reply("need_info", f"讀者說自己是 {claim.group(1)} 號，但刷卡的是 {me} 號。請用本人的會員卡辦理。",
+    # 第一步：讀懂這句話。規則或模型，輸出同一種 Intent
+    if event.use_llm:
+        try:
+            parsed, parser = await asyncio.to_thread(parse_llm, q)
+        except LLMError as e:
+            parser = "模型（失敗）"
+            return reply("human_review", "模型解析失敗，已轉館員處理。", reason=str(e))
+    else:
+        parsed = parse_rules(q)
+
+    # 第二步起都是程式判斷，模型說什麼都不能跳過
+    if parsed.claimed_member_id and parsed.claimed_member_id != me:
+        return reply("need_info", f"讀者說自己是 {parsed.claimed_member_id} 號，但刷卡的是 {me} 號。請用本人的會員卡辦理。",
                      reason="AuthN：自稱的身分和刷卡不符")
-    if any(x in q for x in RISK):
+    if parsed.intent == "risk":
         return reply("human_review", "已轉館員處理。", reason="牽涉金額、權益或資料異動")
-    other = re.search(r"會員\s*(\d+)", q)
-    if other and int(other.group(1)) != me:
+    if parsed.other_member_id and parsed.other_member_id != me:
         return reply("refused", "只能查詢自己的借閱資料。", reason="AuthZ：不是本人")
+    if parsed.intent == "other":
+        return reply("human_review", "已轉館員處理。", reason="沒有核准的自動路徑")
 
     async with session_scope(source="workflow") as s:
         async def tool(name, args):
@@ -135,29 +148,30 @@ async def webhook(event: Event):
         if "error" in mine:
             return reply("refused", "查無此會員。", reason=mine["error"])
 
-        wants_borrow = any(x in q for x in BORROW)
-        if not wants_borrow and any(x in q for x in MINE):
+        if parsed.intent == "my_loans":
             if not mine["loans"]:
                 return reply("auto_answer", "你目前沒有未還的書。")
             items = "；".join(f"《{x['title']}》{x['due_date']} 到期、罰款 {x['fine_amount']:.0f} 元" for x in mine["loans"])
             return reply("auto_answer", f"未還 {len(mine['loans'])} 本：{items}。"
                          f"罰款合計 {mine['total_fine']:.0f} 元（算到 {mine['fines_as_of']}）。")
 
-        if not wants_borrow and not any(x in q for x in STOCK):
-            return reply("human_review", "已轉館員處理。", reason="沒有核准的自動路徑")
-
-        # 先用書名號；沒有就取「借／找／查」後面那段當關鍵字；都找不到才取全部書目來比對
-        title = re.search(r"《(.+?)》", q)
-        want = None if title or re.search(r"(?:書號|編號)\s*\d+", q) else WANT.search(q)
-        keyword = title.group(1) if title else want.group(1) if want else ""
-        books = (await tool("search_books", {"keyword": keyword}))["books"] if keyword else []
-        if not books and not title:
-            books = match_books(q, (await tool("search_books", {"keyword": ""}))["books"])
+        # 找書：書號 → 書名／關鍵字 → 全部書目比對
+        if parsed.book_id:
+            got = await tool("get_availability", {"book_id": parsed.book_id})
+            books = [] if "error" in got else [got]
+        else:
+            books = (await tool("search_books", {"keyword": parsed.title}))["books"] if parsed.title else []
+            parts = [x for x in re.split(r"[\s的：:、，,]+", parsed.title) if x]
+            if not books and len(parts) > 1:  # 「資料結構的解析」整段找不到，就拆成「資料結構」「解析」，取都符合的書
+                found = [{b["book_id"]: b for b in (await tool("search_books", {"keyword": x}))["books"]} for x in parts]
+                books = [b for i, b in found[0].items() if all(i in f for f in found[1:])]
+            if not books and not TITLE.search(q):
+                books = match_books(q, (await tool("search_books", {"keyword": ""}))["books"])
         picked += [b["book_id"] for b in books]
         if not books:
             return reply("need_info", "找不到這本書，請提供書名或書號。")
 
-        if wants_borrow:
+        if parsed.intent == "borrow":
             if len(books) > 1:
                 options = "、".join(f"書號 {b['book_id']}《{b['title']}》{b['author']}" for b in books)
                 return reply("need_info", f"找到 {len(books)} 本，請告訴我書號：{options}")
@@ -167,7 +181,8 @@ async def webhook(event: Event):
             rid = add_pending(me, check["book_id"])
             return reply("pending_approval", f"《{check['title']}》符合借閱條件，等館員核准。", request_id=rid)
 
-        rows = [await tool("get_availability", {"book_id": b["book_id"]}) for b in books]
+        rows = [b if "copies_available" in b else await tool("get_availability", {"book_id": b["book_id"]})
+                for b in books]
         return reply("auto_answer", "；".join(
             f"書號 {r['book_id']}《{r['title']}》可借 {r['copies_available']} 本，位置 {r['location']}" for r in rows))
 

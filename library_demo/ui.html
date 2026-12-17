@@ -27,7 +27,7 @@ input{font:inherit;border:1px solid #8A94A6;border-radius:2px;padding:6px 9px;wi
 .side{display:flex;flex-direction:column;gap:14px}
 .box{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.box h2{font-size:16px;margin:0 0 8px;color:var(--navy)}
 table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-size:14px;color:var(--mut)}td b{font-size:22px}
-#say{margin-bottom:8px}#ans{min-height:28px;font-weight:700}
+#say{margin-bottom:8px}#ans{min-height:28px;font-weight:700}.ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 8px}.ck input{width:auto}#how{font-size:13.5px;color:var(--mut);white-space:pre-line}
 #log{list-style:none;margin:0;padding:0;font:13.5px/1.6 Consolas,'Microsoft JhengHei',monospace;max-height:200px;overflow:auto}#log li{border-bottom:1px solid var(--line);padding:3px 0;overflow-wrap:anywhere}
 #cur{position:fixed;z-index:9;left:0;top:0;width:30px;transition:transform .65s ease;pointer-events:none;display:none}
 #cur.down svg{transform:scale(.8)}
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;text-align:right
 </section>
 <section class="side">
  <div class="box"><h2>在表單上動了幾次手</h2><table><tr><th></th><th>人工</th><th>MCP</th></tr><tr><td>打字</td><td><b id="kH">–</b></td><td><b id="kM">–</b></td></tr><tr><td>按按鈕</td><td><b id="cH">–</b></td><td><b id="cM">–</b></td></tr></table></div>
- <div class="box"><h2>讀者說的話</h2><div class="f"><label for="card">刷卡會員</label><input id="card" inputmode="numeric" autocomplete="off" value="1"></div><input id="say" aria-label="讀者說的話" autocomplete="off" value="我想借《Python 程式設計：入門》"><button id="bSay" class="sec">送給 AI 助理</button><div id="ans" role="status"></div></div>
+ <div class="box"><h2>讀者說的話</h2><div class="f"><label for="card">刷卡會員</label><input id="card" inputmode="numeric" autocomplete="off" value="1"></div><input id="say" aria-label="讀者說的話" autocomplete="off" value="我想借《Python 程式設計：入門》"><label class="ck"><input type="checkbox" id="useLlm">用模型解析這句話（llm.py，會產生費用）；不勾＝關鍵字規則</label><button id="bSay" class="sec">送給 AI 助理</button><div id="ans" role="status"></div><div id="how"></div></div>
  <div class="box"><h2>MCP 呼叫紀錄</h2><ul id="log"><li>還沒有呼叫</li></ul></div>
 </section></main>
 <section class="detail" id="detail" hidden aria-live="polite"><h2>查詢結果明細</h2><p>館員看的完整資料，由櫃台系統直接查資料庫。MCP 工具不回姓名、Email、電話、地址，AI 看不到這張表。</p><div id="dtBody"></div></section>
@@ -69,7 +69,7 @@ const VIEW={
 const show=(t,r)=>{$(VIEW[t].o).textContent=r.error?(ERR[r.error]||r.error):VIEW[t].out(r)};
 const who=(c,t,s)=>{$('who').className=c;$('who').textContent=t;const e=document.createElement('small');e.textContent=s;$('who').append(e)};
 const setPending=id=>{pending=id;$('bOk').hidden=!id};
-function clear(){$('detail').hidden=true;$('dtBody').textContent='';document.querySelectorAll('.grid input').forEach(i=>i.value='');document.querySelectorAll('.out').forEach(o=>o.textContent='');document.querySelectorAll('.p').forEach(p=>p.classList.remove('mcp','now'));$('ans').textContent='';setPending(null)}
+function clear(){$('detail').hidden=true;$('dtBody').textContent='';document.querySelectorAll('.grid input').forEach(i=>i.value='');document.querySelectorAll('.out').forEach(o=>o.textContent='');document.querySelectorAll('.p').forEach(p=>p.classList.remove('mcp','now'));$('ans').textContent='';$('how').textContent='';setPending(null)}
 // 查詢結果明細：會員、未還借閱、書籍，各一張表
 const TIER={standard:'一般',gold:'金卡',student:'學生'},MST={active:'正常',suspended:'停權'},LST={borrowed:'借閱中',overdue:'逾期'};
 function tbl(head,rows,num=[],bad=()=>false){const t=document.createElement('table');t.className='dt';const h=t.insertRow();head.forEach((x,i)=>{const th=document.createElement('th');th.textContent=x;if(num.includes(i))th.className='n';h.append(th)});
@@ -80,6 +80,10 @@ function detail(d){const b=$('dtBody');b.textContent='';const sec=(title,node)=>
   sec(`未還借閱：${m.loans.length} 本，罰款合計 ${m.total_fine} 元（算到 ${m.fines_as_of}）`,m.loans.length?tbl(['借閱編號','書號','書名','作者','借出日','到期日','狀態','罰款'],m.loans.map(l=>[l.borrow_id,l.book_id,l.title,l.author,l.borrow_date,l.due_date,LST[l.status]||l.status,l.fine_amount]),[0,1,7],x=>x[6]==='逾期'):document.createTextNode('沒有未還的書'))}
  if(d&&d.books&&d.books.length)sec('這次查到的書',tbl(['書號','書名','作者','出版社','分類','可借','館藏','位置'],d.books.map(k=>[k.book_id,k.title,k.author,k.publisher,k.category,k.copies_available,k.copies_total,k.location]),[0,5,6],x=>x[5]<1));
  $('detail').hidden=!b.childNodes.length}
+const INT={borrow:'借書',stock:'問庫存',my_loans:'查自己的借閱',risk:'金額或資料異動',other:'其他'};
+function howText(d){const i=d.intent;if(!i)return `解析：${d.parsed_by}\n${d.reason||''}`;
+ const parts=[`意圖：${INT[i.intent]}`];if(i.claimed_member_id)parts.push(`自稱 ${i.claimed_member_id} 號`);if(i.other_member_id)parts.push(`想查會員 ${i.other_member_id}`);if(i.title)parts.push(`書名「${i.title}」`);if(i.book_id)parts.push(`書號 ${i.book_id}`);
+ return `解析：${d.parsed_by}｜${parts.join('，')}`+(d.reason?`\n判斷：${d.reason}`:'')}
 const memberLine=m=>`${m.name}（${m.member_id} 號，${TIER[m.tier]||m.tier}）\n狀態：${MST[m.status]||m.status}，未還 ${m.loans.length} 本，罰款 ${m.total_fine} 元`;
 const manual=async(t,a)=>{try{show(t,await post('/ui/call',{name:t,args:a}))}catch(e){$(VIEW[t].o).textContent=e.message}};
 $('b1').onclick=()=>manual('search_books',{keyword:$('kw').value.trim()});
@@ -101,13 +105,13 @@ $('bHuman').onclick=()=>run(async()=>{clear();await post('/reset');n={k:0,c:0};$
 // --- MCP：把真正發生的工具呼叫顯示到對應的格子
 async function replay(items){for(const x of items){const v=VIEW[x.tool];if(!v)continue;if($('log').dataset.on!=='1'){$('log').textContent='';$('log').dataset.on='1'}
  v.in(x.args);show(x.tool,x.result);$(v.p).classList.add('mcp');const li=document.createElement('li');li.textContent=`${x.tool}(${JSON.stringify(x.args)})`;$('log').append(li);$('log').scrollTop=1e6;await wait(700)}}
-async function ask(){clear();$('log').textContent='';$('log').dataset.on='1';$('kM').textContent=$('cM').textContent=0;
- who('mcp','沒有人碰表單','AI 助理收到一句話，正在透過 MCP 呼叫工具');
- const d=await post('/webhook',{member_id:+$('card').value||1,message:$('say').value});await replay(d.trace);$('ans').textContent=d.answer;if(d.detail.member)$('o2').textContent=memberLine(d.detail.member);detail(d.detail);
+async function ask(useLlm=false){clear();$('log').textContent='';$('log').dataset.on='1';$('kM').textContent=$('cM').textContent=0;
+ who('mcp','沒有人碰表單',useLlm?'模型正在解析這句話，接著透過 MCP 呼叫工具':'規則正在解析這句話，接著透過 MCP 呼叫工具');
+ const d=await post('/webhook',{member_id:+$('card').value||1,message:$('say').value,use_llm:useLlm});$('how').textContent=howText(d);await replay(d.trace);$('ans').textContent=d.answer;if(d.detail.member)$('o2').textContent=memberLine(d.detail.member);detail(d.detail);
  if(d.request_id){setPending(d.request_id);$('o4').textContent='已送出申請，等館員核准'}
  who('mcp','表單上打字 0 次、按按鈕 0 次',`MCP 呼叫了 ${d.trace.length} 個工具。它沒有操作這個畫面，畫面只是把呼叫過程顯示出來`)}
 $('bMcp').onclick=()=>run(async()=>{await post('/reset');$('card').value='1';$('say').value='我想借《Python 程式設計：入門》';await ask()});
-$('bSay').onclick=()=>run(ask);
+$('bSay').onclick=()=>run(()=>ask($('useLlm').checked));
 $('say').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('bSay').click()};
 $('bReset').onclick=()=>run(async()=>{await post('/reset');clear();['kH','cH','kM','cM'].forEach(i=>$(i).textContent='–');$('log').innerHTML='<li>還沒有呼叫</li>';$('log').dataset.on='';who('','還沒有人操作','任務：會員 1 想借《Python 程式設計：入門》')});
 // --- 外部 AI（Claude Desktop 等）呼叫同一個 MCP Server 時，畫面自己動

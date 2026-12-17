@@ -27,9 +27,10 @@
 |---|---|---|---|
 | `lab.py serve` | 終端機 A；持續執行 | 啟動 `:8010` 這一個 HTTP 服務（等同第 1 章的 `uvicorn` 指令） | 無 |
 | `api_server.py` | 本機常駐服務，`:8010` | 提供四個唯讀查詢路由，並掛上 `workflow.py` 的櫃台路由 | 無 |
-| `workflow.py` | 不單獨執行；路由掛在 `:8010` 上 | 收 HTTP 請求；處理 `/webhook` 時也當 MCP Client，另有待核准與核准寫入 | **無；用關鍵字規則模擬助理判斷** |
+| `workflow.py` | 不單獨執行；路由掛在 `:8010` 上 | 收 HTTP 請求；處理 `/webhook` 時也當 MCP Client，另有待核准與核准寫入 | **預設無**；勾選「用模型解析」時，經 `intent.py` 呼叫模型 |
 | `agent.py` | 終端機 B，執行完即結束；`--live` 不帶問題時，輸入 `exit` 才結束 | 自己寫的 Agent Loop：送問題、執行工具、回填結果 | 預設 mock 無模型；`--live` 才呼叫模型 |
-| `llm.py` | 由 `agent.py --live` 載入 | Claude／OpenAI 格式轉接器；模型服務在電腦外部或自架服務 | 有 |
+| `intent.py` | 由 `workflow.py` 載入 | 把讀者的一句話拆成固定格式（意圖、自稱會員、書名、書號）；`parse_rules()` 用關鍵字，`parse_llm()` 交給模型 | 只有 `parse_llm()` 有 |
+| `llm.py` | 由 `agent.py --live` 或 `intent.py` 載入 | Claude／OpenAI 格式轉接器；模型服務在電腦外部或自架服務 | 有 |
 | `api_client.py` | 不單獨執行；由 `agent.py` 或 `mcp_server.py` 載入，在它們的程序裡執行 | **HTTP 用戶端**：檢查參數格式、對照 API 路徑、送 GET 給 `:8010` | 無 |
 | `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP 呼叫，交給 `api_client.py` 打 HTTP API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
 | `library.py` | 不單獨執行；`api_server.py`、`workflow.py` 載入它查資料庫，用戶端載入它只拿工具說明與參數格式 | 工具規格 `SPECS`、固定 SQL、唯讀開啟 SQLite | 無 |
@@ -93,7 +94,7 @@
 |---|---|---|---|
 | `mcp_probe.py` | 程式寫死呼叫順序 | 無 | 驗證工具清單與資料流 |
 | Claude Desktop | Claude 判斷 | 有 | 真正的 AI Host 示範 |
-| `workflow.py` | 關鍵字規則判斷 | 無 | Demo 3 以 MCP 查資料 |
+| `workflow.py` | 預設關鍵字規則；勾選後模型只解析句子，流程由程式決定 | 預設無 | Demo 3 以 MCP 查資料 |
 
 **MCP 的「Server」是協定角色，不是部署位置。** 本專案採 stdio；Host 在自己的電腦啟動子程序並與它傳訊息。長時間在背景等 HTTP 的服務只有 `:8010`。若要改成遠端 MCP，才需要重新設計部署與傳輸方式。
 
@@ -101,7 +102,7 @@
 
 ## 6. Demo 3：規則模擬助理，館員核准才借出
 
-`POST /webhook` 收到會員編號與讀者訊息後，`workflow.py` 依序套用關鍵字規則：高風險請求交館員、查別人的借閱拒絕、查自己的借閱或庫存可自動回答、借書先檢查資格，沒有核准路徑的問題交館員。需要查資料時，這支 HTTP 服務**同時扮演 MCP Client**：它啟動 MCP 子程序，子程序再以 HTTP 回呼同一個 `:8010` 的唯讀查詢路由。這一圈是為課堂示範 MCP；若只要完成查詢，`workflow.py` 可以直接呼叫 `library.dispatch()`。
+`POST /webhook` 收到會員編號與讀者訊息後，先由 `intent.py` 把句子拆成固定格式：`use_llm` 為 false 用關鍵字規則，為 true 交給 `llm.py` 的模型，只准它呼叫 `report_intent` 回報。之後 `workflow.py` 依序判斷：自稱身分和刷卡不符就反問、高風險請求交館員、查別人的借閱拒絕、查自己的借閱或庫存可自動回答、借書先檢查資格，沒有核准路徑的問題交館員。需要查資料時，這支 HTTP 服務**同時扮演 MCP Client**：它啟動 MCP 子程序，子程序再以 HTTP 回呼同一個 `:8010` 的唯讀查詢路由。這一圈是為課堂示範 MCP；若只要完成查詢，`workflow.py` 可以直接呼叫 `library.dispatch()`。
 
 ![圖 6　workflow.py 的分流是固定規則，不是模型意圖判斷](圖/圖5_分流流程.svg)
 
@@ -117,6 +118,7 @@
 |---|---|---|
 | 「人工操作」 | `ui.html` 呼叫 `/ui/call`、`/ui/borrow`，直接查資料庫與建立待核准單；**不經 MCP** | CSS 游標與逐字輸入；沒有控制真正的滑鼠 |
 | 「改用 MCP」 | 網頁送 `/webhook`；`workflow.py` 以規則判斷，透過 MCP 呼叫真實查詢 | 查完後才逐格亮燈重播 `trace`；沒有模型參與 |
+| 「送給 AI 助理」並勾選「用模型解析」 | 模型先把句子拆成意圖與書名，之後同樣由程式透過 MCP 查詢 | 「解析：」一行顯示用了哪個模型、拆出什麼 |
 | Claude Desktop 呼叫 MCP | Claude 真的選工具；本機 MCP 子程序查 `:8010`，和櫃台畫面是同一份資料 | 網頁輪詢 `activity.jsonl`，把工具活動顯示出來 |
 
 
