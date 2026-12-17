@@ -31,6 +31,7 @@ h1{font-size:20pt;margin:6px 0 2px;line-height:1.3}
 h2{font-size:14pt;color:#0C3680;border-left:3px solid #55A933;padding-left:8px;margin:20px 0 8px;break-after:avoid}
 h3{font-size:11.5pt;color:#1D4A9C;margin:14px 0 4px;break-after:avoid}
 p{margin:5px 0;orphans:3;widows:3}
+p:has(+pre),p:has(+ul){break-after:avoid}
 table{border-collapse:collapse;width:100%;margin:8px 0;font-size:9.4pt;break-inside:avoid}
 th{background:#0C3680;color:#fff;text-align:left;padding:5px 8px;font-weight:600}
 td{border-bottom:1px solid #D9DEE7;padding:5px 8px;vertical-align:top}

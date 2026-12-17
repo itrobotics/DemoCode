@@ -13,6 +13,7 @@ s.list_tools()                                  # 問有哪些工具
 call(s, "search_books", {"keyword": "Python"})  # 執行：找書
 call(s, "get_availability", {"book_id": ...})   # 執行：查庫存
 call(s, "get_member_loans", {"member_id": 6})   # 執行：查會員 6 的借閱
+call(s, "search_rules", {"query": "逾期罰款"})    # 執行：查規章（RAG 檢索）
 '''
 
 @asynccontextmanager
@@ -52,6 +53,7 @@ async def library():
         print("[tools/call] get_availability =>",
               await call(s, "get_availability", {"book_id": found["books"][-1]["book_id"]}))
         print("[tools/call] get_member_loans =>", await call(s, "get_member_loans", {"member_id": 6}))
+        print("[tools/call] search_rules =>", await call(s, "search_rules", {"query": "逾期罰款怎麼算"}))
 
 
 if __name__ == "__main__":

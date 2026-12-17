@@ -143,8 +143,8 @@ $('bHuman').onclick=()=>run(async()=>{clear();await post('/reset');n={k:0,c:0};$
  document.querySelectorAll('.p').forEach(p=>p.classList.remove('now'));document.activeElement.blur();
  who('human',`人工：打了 ${n.k} 個字，按了 ${n.c} 次`,'申請已送出，等館員核准')});
 // --- MCP：把真正發生的工具呼叫顯示到對應的格子
-async function replay(items){for(const x of items){const v=VIEW[x.tool];if(!v)continue;if($('log').dataset.on!=='1'){$('log').textContent='';$('log').dataset.on='1'}
- v.in(x.args);show(x.tool,x.result);$(v.p).classList.add('mcp');const li=document.createElement('li');li.textContent=`${x.tool}(${JSON.stringify(x.args)})`;$('log').append(li);$('log').scrollTop=1e6;await wait(700)}}
+async function replay(items){for(const x of items){const v=VIEW[x.tool];if($('log').dataset.on!=='1'){$('log').textContent='';$('log').dataset.on='1'}
+ if(v){v.in(x.args);show(x.tool,x.result);$(v.p).classList.add('mcp')}const li=document.createElement('li');li.textContent=`${x.tool}(${JSON.stringify(x.args)})`;$('log').append(li);$('log').scrollTop=1e6;await wait(700)}}
 async function ask(useLlm=false){clear();$('log').textContent='';$('log').dataset.on='1';$('kM').textContent=$('cM').textContent=0;
  who('mcp','沒有人碰表單',useLlm?'模型正在解析這句話，接著透過 MCP 呼叫工具':'規則正在解析這句話，接著透過 MCP 呼叫工具');
  const d=await post('/webhook',{member_id:+$('card').value||1,message:$('say').value,use_llm:useLlm});$('how').textContent=howText(d);await replay(d.trace);$('ans').textContent=d.answer;$('route').textContent=ROUTE[d.route]||d.route;$('route').className=d.route;$('res').hidden=false;if(d.detail.member)$('o2').textContent=memberLine(d.detail.member);cur={member:d.detail.member,books:d.detail.books};detail(cur);

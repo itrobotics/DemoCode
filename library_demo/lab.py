@@ -1,4 +1,4 @@
-"""serve：開 8010；demo：依序執行三個 Demo。"""
+"""serve：開 8010；demo：依序執行四個 Demo。"""
 import argparse
 import os
 import subprocess
@@ -51,7 +51,7 @@ def serve():
 def demo(which):
     if not ready(*SERVICES[0][::2]):
         raise SystemExit("請先在另一個終端機執行 lab.py serve")
-    for i, f in (("1", "agent.py"), ("2", "mcp_probe.py"), ("3", "demo_workflow.py")):
+    for i, f in (("1", "agent.py"), ("2", "mcp_probe.py"), ("3", "demo_workflow.py"), ("4", "rag.py")):
         if which in (i, "all"):
             print(f"=== DEMO {i} ===", flush=True)
             subprocess.run([sys.executable, str(ROOT / f)], cwd=ROOT, env=ENV, check=True)
@@ -60,6 +60,6 @@ def demo(which):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=["serve", "demo"])
-    p.add_argument("which", nargs="?", choices=["1", "2", "3", "all"], default="all")
+    p.add_argument("which", nargs="?", choices=["1", "2", "3", "4", "all"], default="all")
     a = p.parse_args()
     serve() if a.action == "serve" else demo(a.which)

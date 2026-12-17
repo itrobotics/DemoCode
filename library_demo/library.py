@@ -1,4 +1,4 @@
-"""唯一的出口：所有對 SQLite 的讀取都在這裡。API 和 MCP 都只呼叫 dispatch()。
+"""唯一的出口：所有對 SQLite 的讀取都在這裡。API 和 MCP 都只呼叫 dispatch()。規章文件的檢索在 rag.py。
 
 查詢一律以唯讀開啟，SQL 寫死、參數用 ? 帶入，模型碰不到 SQL。唯一的寫入在 workflow.py 的 /approve。
 """
@@ -9,6 +9,8 @@ from contextlib import closing
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from rag import search_rules
 
 # 順序：環境變數 LIBRARY_DB → C:\Users\Public\library\SQLite.db。
 # C:\ 根目錄一般權限寫不進去，Demo 3 核准借書要寫入，所以放在 Public。
@@ -34,6 +36,11 @@ def query(sql, params=()):
 class SearchArgs(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     keyword: str = Field(max_length=80)
+
+
+class RulesArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    query: str = Field(min_length=1, max_length=200)
 
 
 class BookArgs(BaseModel):
@@ -128,6 +135,9 @@ SPECS = {
     "get_availability": ("依書號查可借本數與館藏位置。", BookArgs, get_availability),
     "get_member_loans": ("依會員編號查未還的書、到期日與罰款。", MemberArgs, get_member_loans),
     "check_borrow": ("檢查會員能不能借某本書，只檢查不寫入。", CheckArgs, check_borrow),
+    "search_rules": ("查圖書館規章：借期、續借、罰款算法、遺失賠償、開館時間、空間設備、會員等級。"
+                     "query 用規章會寫的詞，例如「逾期 罰款」。回傳最相關的段落與出處；"
+                     "只根據段落回答並註明 source，段落裡沒有答案就說查不到。", RulesArgs, search_rules),
 }
 
 

@@ -8,7 +8,8 @@ from library import SPECS  # 只拿工具說明和參數格式，這裡不碰資
 BASE = os.getenv("LIBRARY_API") or "http://127.0.0.1:8010"
 PATHS = {"search_books": "/books", "get_availability": "/books/{book_id}/availability",
          "get_member_loans": "/members/{member_id}/loans",
-         "check_borrow": "/members/{member_id}/borrow-check/{book_id}"}
+         "check_borrow": "/members/{member_id}/borrow-check/{book_id}",
+         "search_rules": "/rules"}
 
 
 def call_api(name, args):
@@ -21,7 +22,7 @@ def call_api(name, args):
         return {"error": "Invalid arguments"}
     try:
         r = httpx.get(BASE + PATHS[name].format(**data), timeout=10, trust_env=False,
-                      params=data if name == "search_books" else None)
+                      params=None if "{" in PATHS[name] else data)  # 網址沒有 {} 的，參數放在 ? 後面
         body = r.json()
     except httpx.RequestError:
         return {"error": f"連不上 API（{BASE}），請先執行 lab.py serve"}

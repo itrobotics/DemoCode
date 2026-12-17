@@ -35,6 +35,12 @@ def borrow_check(member_id: int, book_id: int):
     return run("check_borrow", {"member_id": member_id, "book_id": book_id})
 
 
+@router.get("/rules")
+def rules(query: str):
+    """RAG：找出規章裡最相關的幾段，不產生答案。"""
+    return run("search_rules", {"query": query})
+
+
 app = FastAPI(title="Library Lab API")
 app.include_router(router)
 

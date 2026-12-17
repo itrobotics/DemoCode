@@ -47,5 +47,10 @@ def check_borrow(member_id: int, book_id: int) -> dict:
     return call("check_borrow", {"member_id": member_id, "book_id": book_id})
 
 
+@mcp.tool(description=SPECS["search_rules"][0])
+def search_rules(query: str) -> dict:
+    return call("search_rules", {"query": query})
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

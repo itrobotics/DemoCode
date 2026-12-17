@@ -1,4 +1,4 @@
-"""Demo 1：Agent Loop，透過 REST API 讀 SQLite。預設 mock，加 --live 才呼叫模型。
+"""Demo 1：Agent Loop，透過 REST API 查資料庫與規章。預設 mock，加 --live 才呼叫模型。
 
 --live 後面有問題：問一題就結束。沒有問題：進入終端機對話，可以一直追問。"""
 import argparse
@@ -7,7 +7,8 @@ from api_client import PATHS, call_api
 from library import SPECS
 from llm import LLMError, PROVIDERS, connect
 
-SYSTEM = "你是圖書館查詢助理。必須用工具取得資料，不要捏造。以繁體中文回答。"
+SYSTEM = ("你是圖書館查詢助理。必須用工具取得資料，不要捏造。以繁體中文回答。"
+          "用到規章時註明出處；查到的段落沒有答案，就說規章裡查不到。")
 QUESTION = "《Python 程式設計：入門》還有幾本可以借？放在哪裡？"
 
 
