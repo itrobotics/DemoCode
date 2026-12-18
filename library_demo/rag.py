@@ -25,8 +25,9 @@ def load_chunks():
 def words(text):
     """切詞：中文兩個字一組（逾期罰款 → 逾期、期罰、罰款），英文和數字整個算一個詞。"""
     out = []
-    for run in re.findall(r"[a-z0-9]+|[一-鿿]+", text.lower()):
-        chinese = run[0] >= "一" and len(run) > 1
+    # \u4e00-\u9fff 是 Unicode 的中文字範圍（一 到 U+9FFF）；寫成跳脫碼，編輯器才不會顯示成怪字
+    for run in re.findall(r"[a-z0-9]+|[\u4e00-\u9fff]+", text.lower()):
+        chinese = run[0] >= "\u4e00" and len(run) > 1
         out += [run[i:i + 2] for i in range(len(run) - 1)] if chinese else [run]
     return out
 
