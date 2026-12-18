@@ -31,7 +31,7 @@ Demo 4 的規章檢索也走 `:8010`，但讀的是 `library_demo\rules\` 的文
 | `api_server.py` | 本機常駐服務，`:8010` | 提供五個唯讀查詢路由，並掛上 `workflow.py` 的櫃台路由 | 無 |
 | `workflow.py` | 不單獨執行；路由掛在 `:8010` 上 | 收 HTTP 請求；處理 `/webhook` 時也當 MCP Client，另有待核准與核准寫入 | **預設無**；勾選「用模型解析」時，經 `intent.py` 呼叫模型 |
 | `agent.py` | 終端機 B，執行完即結束；`--live` 不帶問題時，輸入 `exit` 才結束 | 自己寫的 Agent Loop：送問題、執行工具、回填結果 | 預設 mock 無模型；`--live` 才呼叫模型 |
-| `intent.py` | 由 `workflow.py` 載入 | 把讀者的一句話拆成固定格式（意圖、自稱會員、書名、書號）；`parse_rules()` 用關鍵字，`parse_llm()` 交給模型 | 只有 `parse_llm()` 有 |
+| `intent.py` | 由 `workflow.py` 載入 | 把讀者的一句話拆成固定格式（意圖含借書、問庫存、查自己的借閱、問規定，以及自稱會員、書名、書號）；`parse_rules()` 用關鍵字，`parse_llm()` 交給模型 | 只有 `parse_llm()` 有 |
 | `llm.py` | 由 `agent.py --live` 或 `intent.py` 載入 | Claude／OpenAI 格式轉接器；模型服務在電腦外部或自架服務 | 有 |
 | `api_client.py` | 不單獨執行；由 `agent.py` 或 `mcp_server.py` 載入，在它們的程序裡執行 | **HTTP 用戶端**：檢查參數格式、對照 API 路徑、送 GET 給 `:8010` | 無 |
 | `mcp_server.py` | **本機子程序**；由 Claude Desktop、`mcp_probe.py` 或 `workflow.py` 啟動 | 透過 stdio 接 MCP 呼叫，交給 `api_client.py` 打 HTTP API | 無；名稱叫 Server，但不是常駐 HTTP 服務 |
@@ -103,7 +103,7 @@ Demo 4 的規章檢索也走 `:8010`，但讀的是 `library_demo\rules\` 的文
 
 ## 6. Demo 3：規則模擬助理，館員核准才借出
 
-`POST /webhook` 收到會員編號與讀者訊息後，先由 `intent.py` 把句子拆成固定格式：`use_llm` 為 false 用關鍵字規則，為 true 交給 `llm.py` 的模型，只准它呼叫 `report_intent` 回報。之後 `workflow.py` 依序判斷：自稱身分和刷卡不符就反問、高風險請求交館員、查別人的借閱拒絕、查自己的借閱或庫存可自動回答、借書先檢查資格，沒有核准路徑的問題交館員。需要查資料時，這支 HTTP 服務**同時扮演 MCP Client**：它啟動 MCP 子程序，子程序再以 HTTP 回呼同一個 `:8010` 的唯讀查詢路由。這一圈是為課堂示範 MCP；若只要完成查詢，`workflow.py` 可以直接呼叫 `library.dispatch()`。
+`POST /webhook` 收到會員編號與讀者訊息後，先由 `intent.py` 把句子拆成固定格式：`use_llm` 為 false 用關鍵字規則，為 true 交給 `llm.py` 的模型，只准它呼叫 `report_intent` 回報。之後 `workflow.py` 依序判斷：自稱身分和刷卡不符就反問、高風險請求交館員、查別人的借閱拒絕、問規定就查規章並引用原文、查自己的借閱或庫存可自動回答、借書先檢查資格，沒有核准路徑的問題交館員。需要查資料時，這支 HTTP 服務**同時扮演 MCP Client**：它啟動 MCP 子程序，子程序再以 HTTP 回呼同一個 `:8010` 的唯讀查詢路由。這一圈是為課堂示範 MCP；若只要完成查詢，`workflow.py` 可以直接呼叫 `library.dispatch()`。
 
 ![圖 6　workflow.py 的分流是固定規則，不是模型意圖判斷](圖/圖5_分流流程.svg)
 
@@ -139,7 +139,7 @@ Demo 4 的規章檢索也走 `:8010`，但讀的是 `library_demo\rules\` 的文
 
 **檢索做成工具，不是固定步驟。** 常見的 RAG 教材每次提問都先檢索，再把段落塞進提示，`rag.py` 單獨執行時示範的就是這種形狀。`agent.py --live` 和 Claude Desktop 則由模型決定要不要呼叫 `search_rules`，問庫存時就不必查規章，一題也可以同時查資料庫和規章。
 
-`search_rules` 和其他工具走同一條路：`api_client.py` → `GET /rules` → `library.dispatch()` → `rag.py`。`workflow.py` 的分流規則沒有使用它，規章類問題在櫃台畫面仍會轉給館員。
+`search_rules` 和其他工具走同一條路：`api_client.py` → `GET /rules` → `library.dispatch()` → `rag.py`。櫃台的 `/webhook` 也會用它：`intent.py` 判成問規定（`rules`）時，`workflow.py` 只呼叫 `search_rules`，回答直接引用分數最高那段的原文，並把三段都列在畫面上，不交給模型改寫；一段都沒找到就轉館員。
 
 **限制：** BM25 比對的是字，不是意思，「晚還書」找不到寫著「逾期」的段落。文件變多、用詞差異變大時，再考慮向量檢索；替換 `search()` 就可以，其他程式不用改。
 

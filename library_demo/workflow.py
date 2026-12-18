@@ -44,6 +44,7 @@ class Event(BaseModel):
 
 
 TITLE = re.compile(r"《(.+?)》")
+SELF = re.compile(r"我是\s*(?:會員)?\s*\d+\s*號?\s*[，,]?")  # 查規章時先拿掉「我是5號，」
 
 
 def match_books(message, books):
@@ -152,6 +153,17 @@ async def webhook(event: Event):
             result = await call(s, name, args)
             trace.append({"tool": name, "args": args, "result": result})
             return result
+
+        if parsed.intent == "rules":
+            # RAG 只做「找段落」：回答是規章原文，不讓模型改寫，館員可以照出處核對
+            question = SELF.sub("", q).strip(" ，,。") or q
+            found = (await tool("search_rules", {"query": question}))["passages"]
+            if not found:
+                return reply("human_review", "規章裡查不到這個問題，已轉館員處理。",
+                             reason="search_rules 沒有找到相關段落")
+            top = found[0]
+            return reply("rules_answer", f"最相關的規章段落是《{top['source']}》：{top['text']}", passages=found,
+                         reason="search_rules 只比對關鍵字，分數最高的段落不一定答到問題，請核對下方列出的段落")
 
         mine = await tool("get_member_loans", {"member_id": me})
         if "error" in mine:
